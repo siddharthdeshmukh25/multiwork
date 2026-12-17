@@ -122,6 +122,10 @@ export async function renderImage(
     brightness?: number;
     contrast?: number;
     saturation?: number;
+    cropTop?: number;
+    cropRight?: number;
+    cropBottom?: number;
+    cropLeft?: number;
   } = {},
 ): Promise<RenderedImage> {
   const {
@@ -136,15 +140,29 @@ export async function renderImage(
     brightness = 100,
     contrast = 100,
     saturation = 100,
+    cropTop = 0,
+    cropRight = 0,
+    cropBottom = 0,
+    cropLeft = 0,
   } = options;
   const image = await loadImage(file);
   const naturalWidth = image.naturalWidth || image.width;
   const naturalHeight = image.naturalHeight || image.height;
   if (!naturalWidth || !naturalHeight) throw new Error(`“${file.name}” appears to be empty.`);
 
-  const scale = Math.min(1, maxSide / Math.max(naturalWidth, naturalHeight));
-  const drawWidth = Math.max(1, Math.round(naturalWidth * scale));
-  const drawHeight = Math.max(1, Math.round(naturalHeight * scale));
+  const safeCrop = (value: number) => Math.max(0, Math.min(45, value));
+  const cropL = safeCrop(cropLeft);
+  const cropR = safeCrop(cropRight);
+  const cropT = safeCrop(cropTop);
+  const cropB = safeCrop(cropBottom);
+  const sourceX = (naturalWidth * cropL) / 100;
+  const sourceY = (naturalHeight * cropT) / 100;
+  const sourceWidth = Math.max(1, naturalWidth * (1 - (cropL + cropR) / 100));
+  const sourceHeight = Math.max(1, naturalHeight * (1 - (cropT + cropB) / 100));
+
+  const scale = Math.min(1, maxSide / Math.max(sourceWidth, sourceHeight));
+  const drawWidth = Math.max(1, Math.round(sourceWidth * scale));
+  const drawHeight = Math.max(1, Math.round(sourceHeight * scale));
   const swapped = Math.abs(rotation % 180) === 90;
 
   const canvas = document.createElement('canvas');
@@ -169,6 +187,10 @@ export async function renderImage(
   context.filter = filter;
   context.drawImage(
     image,
+    sourceX,
+    sourceY,
+    sourceWidth,
+    sourceHeight,
     -zoomedWidth / 2 + shiftX,
     -zoomedHeight / 2 + shiftY,
     zoomedWidth,

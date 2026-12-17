@@ -12,6 +12,10 @@ export type ImageEditValues = {
   brightness: number;
   contrast: number;
   saturation: number;
+  cropTop: number;
+  cropRight: number;
+  cropBottom: number;
+  cropLeft: number;
 };
 
 export const DEFAULT_IMAGE_EDITS: ImageEditValues = {
@@ -24,10 +28,15 @@ export const DEFAULT_IMAGE_EDITS: ImageEditValues = {
   brightness: 100,
   contrast: 100,
   saturation: 100,
+  cropTop: 0,
+  cropRight: 0,
+  cropBottom: 0,
+  cropLeft: 0,
 };
 
 const PRESETS: { label: string; patch: Partial<ImageEditValues> }[] = [
   { label: 'Original', patch: { brightness: 100, contrast: 100, saturation: 100 } },
+  { label: 'Enhance', patch: { brightness: 106, contrast: 114, saturation: 118 } },
   { label: 'Bright', patch: { brightness: 115, contrast: 108, saturation: 110 } },
   { label: 'Mono', patch: { brightness: 102, contrast: 115, saturation: 0 } },
   { label: 'Vivid', patch: { brightness: 105, contrast: 112, saturation: 155 } },
@@ -107,6 +116,9 @@ export default function ImageEditor({
 
   const transform = `translate(${values.offsetX}%, ${values.offsetY}%) rotate(${values.rotation}deg) scale(${values.zoom}) scale(${values.flipH ? -1 : 1}, ${values.flipV ? -1 : 1})`;
   const filter = `brightness(${values.brightness}%) contrast(${values.contrast}%) saturate(${values.saturation}%)`;
+  const clip = `inset(${values.cropTop}% ${values.cropRight}% ${values.cropBottom}% ${values.cropLeft}%)`;
+  const hasCrop =
+    values.cropTop > 0 || values.cropRight > 0 || values.cropBottom > 0 || values.cropLeft > 0;
 
   return (
     <div
@@ -142,7 +154,7 @@ export default function ImageEditor({
               onPointerCancel={endDrag}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={name} draggable={false} style={{ transform, filter }} />
+              <img src={url} alt={name} draggable={false} style={{ transform, filter, clipPath: clip }} />
             </div>
             <p className="ie-hint">Drag the photo to move it, or use the zoom slider.</p>
           </div>
@@ -228,7 +240,45 @@ export default function ImageEditor({
             </div>
 
             <div className="ie-section">
-              <span className="ie-section-title">Adjust</span>
+              <span className="ie-section-title">Crop</span>
+
+              {([
+                { key: 'cropLeft', label: 'Crop left' },
+                { key: 'cropRight', label: 'Crop right' },
+                { key: 'cropTop', label: 'Crop top' },
+                { key: 'cropBottom', label: 'Crop bottom' },
+              ] as const).map((item) => (
+                <div className="ie-slider-row" key={item.key}>
+                  <label className="ie-row" htmlFor={`ie-${item.key}`}>
+                    <span>{item.label}</span>
+                    <b>{values[item.key]}%</b>
+                  </label>
+                  <input
+                    id={`ie-${item.key}`}
+                    className="ie-slider"
+                    type="range"
+                    min="0"
+                    max="40"
+                    step="1"
+                    value={values[item.key]}
+                    onChange={(event) => onChange({ [item.key]: Number(event.target.value) })}
+                  />
+                </div>
+              ))}
+
+              {hasCrop && (
+                <button
+                  type="button"
+                  className="ie-center"
+                  onClick={() => onChange({ cropTop: 0, cropRight: 0, cropBottom: 0, cropLeft: 0 })}
+                >
+                  Reset crop
+                </button>
+              )}
+            </div>
+
+            <div className="ie-section">
+              <span className="ie-section-title">Adjust &amp; enhance</span>
 
               <div className="ie-slider-row">
                 <label className="ie-row" htmlFor="ie-brightness">

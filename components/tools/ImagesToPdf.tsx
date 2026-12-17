@@ -242,6 +242,10 @@ export default function ImagesToPdf({
         brightness: item.brightness,
         contrast: item.contrast,
         saturation: item.saturation,
+        cropTop: item.cropTop,
+        cropRight: item.cropRight,
+        cropBottom: item.cropBottom,
+        cropLeft: item.cropLeft,
       });
       const embedded = await doc.embedJpg(new Uint8Array(await rendered.blob.arrayBuffer()));
 
@@ -743,6 +747,7 @@ export default function ImagesToPdf({
                                 style={{
                                   transform: `rotate(${item.rotation}deg) scale(${item.zoom}) scale(${item.flipH ? -1 : 1}, ${item.flipV ? -1 : 1})`,
                                   filter: `brightness(${item.brightness}%) contrast(${item.contrast}%) saturate(${item.saturation}%)`,
+                                  clipPath: `inset(${item.cropTop}% ${item.cropRight}% ${item.cropBottom}% ${item.cropLeft}%)`,
                                 }}
                               />
                             </div>
