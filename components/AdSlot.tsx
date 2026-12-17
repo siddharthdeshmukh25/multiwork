@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 
 type AdVariant = 'leaderboard' | 'hero' | 'rectangle' | 'rail' | 'anchor';
 
@@ -36,10 +37,16 @@ export default function AdSlot({
   variant?: AdVariant;
 }) {
   const bodyRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
+  // Re-run on every route change (App Router keeps components mounted when the
+  // tree shape is similar, so without pathname the ad would not reload).
   useEffect(() => {
     const el = bodyRef.current;
     if (!el) return;
+
+    el.replaceChildren();
+    let cancelled = false;
 
     const isMobile = window.matchMedia('(max-width: 640px)').matches;
     const size = pickSize(variant, isMobile);
@@ -50,13 +57,17 @@ export default function AdSlot({
     let observer: IntersectionObserver | null = null;
 
     const start = () => {
-      if (started || !el.isConnected) return;
+      if (started || cancelled || !el.isConnected) return;
       started = true;
       observer?.disconnect();
 
       enqueueAd(
         () =>
           new Promise<void>((resolve) => {
+            if (cancelled || !el.isConnected) {
+              resolve();
+              return;
+            }
             const script = document.createElement('script');
             script.src = `https://bauval.org/22/${spec.key}`;
             script.async = false;
@@ -96,7 +107,10 @@ export default function AdSlot({
         }
       };
       gate.addEventListener('change', onChange);
-      return () => gate.removeEventListener('change', onChange);
+      return () => {
+        cancelled = true;
+        gate.removeEventListener('change', onChange);
+      };
     }
 
     // Fixed slots (rails / anchor) load at once. Everything else lazy-loads
@@ -116,9 +130,10 @@ export default function AdSlot({
     }
 
     return () => {
+      cancelled = true;
       observer?.disconnect();
     };
-  }, [variant]);
+  }, [variant, slot, pathname]);
 
   return (
     <aside

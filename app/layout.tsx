@@ -15,7 +15,7 @@ const SITE = 'https://www.multiwork.in';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: 'Free PDF Tools Online — 100% Private, Instant & No Upload | MultiWork',
+    default: 'Free Online PDF & Image Tools — No Upload | MultiWork',
     template: '%s | MultiWork',
   },
   description:
@@ -32,14 +32,14 @@ export const metadata: Metadata = {
     type: 'website',
     url: SITE,
     siteName: 'MultiWork',
-    title: 'Free PDF Tools Online — 100% Private, Instant & No Upload | MultiWork',
+    title: 'Free Online PDF & Image Tools — No Upload | MultiWork',
     description:
       'Free PDF tools in your browser: merge, split, rotate, number, watermark and convert images to PDF. No uploads, no sign-up, no watermarks. 100% private.',
 
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Free PDF Tools Online — 100% Private, Instant & No Upload | MultiWork',
+    title: 'Free Online PDF & Image Tools — No Upload | MultiWork',
     description:
       'Free PDF tools in your browser: merge, split, rotate, number, watermark and convert images to PDF. No uploads, no sign-up, no watermarks. 100% private.',
   },

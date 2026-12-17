@@ -6,7 +6,7 @@ import AdSlot from '@/components/AdSlot';
 import { SITE_NAME, SITE_URL, tools } from '@/lib/tools';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Free PDF Tools Online — 100% Private, Instant & No Upload | MultiWork' },
+  title: { absolute: 'Free Online PDF & Image Tools — No Upload | MultiWork' },
   description:
     'Free PDF tools in your browser: merge, split, rotate, number, watermark and convert images to PDF. No uploads, no sign-up, no watermarks. 100% private.',
   keywords: ['free pdf tools','pdf converter','images to pdf','jpg to pdf','merge pdf','split pdf','rotate pdf','pdf to images','add page numbers','watermark pdf','extract pdf pages','remove pdf pages','online pdf tools','browser pdf tools','private pdf converter','no upload pdf'],

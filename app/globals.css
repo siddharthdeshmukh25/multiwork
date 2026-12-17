@@ -2390,7 +2390,8 @@ select:disabled {
     position: fixed;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 66;
+    /* below the full-screen editor overlay (z-index 65) so editor stays ad-free */
+    z-index: 60;
     width: 160px;
   }
   .ad-rail-left {
