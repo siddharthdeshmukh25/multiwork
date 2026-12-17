@@ -56,6 +56,7 @@ export async function generateMetadata({
   return {
     title: tool.title,
     description: tool.description,
+    keywords: tool.keywords,
     alternates: { canonical: `/tools/${tool.slug}` },
     icons: { icon: [favicon], apple: [{ ...favicon, sizes: '180x180' }] },
     openGraph: {

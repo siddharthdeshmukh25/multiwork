@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   title: 'All PDF Tools — Free Online PDF Converters',
   description:
     'All MultiWork PDF tools in one place: convert images to PDF, merge, split, rotate, edit pages, add page numbers or watermarks. Free, in your browser.',
+  keywords: ['pdf tools','all pdf tools','free pdf tools online','pdf converter tools','images to pdf','jpg to pdf','merge pdf','split pdf'],
   alternates: { canonical: '/tools' },
 };
 

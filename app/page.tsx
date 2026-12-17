@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: { absolute: 'Free PDF Tools Online — 100% Private, Instant & No Upload | MultiWork' },
   description:
     '⚡ 100% Free PDF tools running directly in your browser—zero file uploads, total privacy. Merge, split, compress, edit, and convert images to PDF instantly without sign-up or watermarks. Secure, lightning-fast, and completely unrestricted. Try it now!',
+  keywords: ['free pdf tools','pdf converter','images to pdf','jpg to pdf','merge pdf','split pdf','rotate pdf','pdf to images','add page numbers','watermark pdf','extract pdf pages','remove pdf pages','online pdf tools','browser pdf tools','private pdf converter','no upload pdf'],
   alternates: { canonical: '/' },
 };
 

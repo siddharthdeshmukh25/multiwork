@@ -11,7 +11,7 @@ import { hasConsent } from '@/lib/consent';
  * never appears inside the tool UI. The slot stays collapsed until the ad
  * actually renders, so an unfilled banner leaves no blank gap.
  */
-const AD_KEY = 'a74a77a1887b5205d7bcf513c8c2ec0e';
+const AD_KEY = '34a7df8ab7212535028f3578656c8f29';
 const AD_SRC = `https://bauval.org/22/${AD_KEY}`;
 
 declare global {
@@ -67,8 +67,8 @@ export default function BannerAd({ slot }: { slot: string }) {
       window.atOptions = {
         key: AD_KEY,
         format: 'iframe',
-        height: 300,
-        width: 160,
+        height: 60,
+        width: 468,
         params: {},
       };
       const tag = document.createElement('script');
