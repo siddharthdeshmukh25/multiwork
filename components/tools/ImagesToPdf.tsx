@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import Icon from '@/components/Icon';
 import { Dropzone, Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
+import AdSlot from '@/components/AdSlot';
 import ImageEditor, { DEFAULT_IMAGE_EDITS, type ImageEditValues } from './ImageEditor';
 import {
   PAGE_SIZES,
@@ -510,6 +511,9 @@ export default function ImagesToPdf({
                     onReset={reset}
                     resetLabel="Start over"
                   />
+                  <div className="studio-result-ad">
+                    <AdSlot slot="images-to-pdf-result" />
+                  </div>
                 </div>
               ) : (
                 <div className="studio-body">

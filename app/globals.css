@@ -2290,3 +2290,37 @@ select:disabled {
   align-items: flex-start;
   overflow: hidden;
 }
+
+/* Ad placed right below the conversion result */
+.studio-result-ad {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Mobile-only sticky banner that slides up from the bottom */
+.mobile-sticky-ad {
+  display: none;
+}
+@media (max-width: 640px) {
+  .mobile-sticky-ad {
+    display: block;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    padding: 6px;
+    animation: slideUpAd 0.4s ease-out;
+  }
+  @keyframes slideUpAd {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+}

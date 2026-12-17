@@ -211,6 +211,10 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           <div className="ad-row ad-row-bottom">
             <AdSlot slot={`tool-${tool.slug}-bottom`} />
           </div>
+
+          <div className="mobile-sticky-ad">
+            <AdSlot slot={`mobile-sticky-${tool.slug}`} />
+          </div>
         </div>
       </div>
     </>
