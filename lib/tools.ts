@@ -29,7 +29,7 @@ export const tools: Tool[] = [
     short: 'Combine JPG, PNG and WebP photos into one clean, print-ready PDF.',
     heading: 'Convert images to PDF',
     intro:
-      'Drop a few photos, scans or screenshots and get a single tidy PDF. Pick the paper size, orientation and margin, reorder the pages, then download. Everything happens in your browser.',
+      'Turn photos, scans or screenshots into one PDF. Choose the paper size, orientation and margins, reorder the pages, then download.',
     title: 'Images to PDF — Convert JPG, PNG & WebP Free',
     description:
       'Convert images to PDF free with no upload. Combine JPG, PNG or WebP photos into one clean, print-ready file in seconds. Set size and margins, download.',
@@ -38,9 +38,9 @@ export const tools: Tool[] = [
     kind: 'image',
     accepts: 'image/jpeg,image/png,image/webp',
     steps: [
-      'Add the photos or screenshots you want in the document.',
-      'Drag pages into order and choose paper size and margins.',
-      'Press Create PDF and the file downloads straight away.',
+      'Click Choose Files and pick the photos or screenshots you want in the PDF.',
+      'Drag pages into order, then choose page size, orientation, margins and quality.',
+      'Click Convert to PDF and download the file.',
     ],
     faq: [
       {
@@ -53,7 +53,7 @@ export const tools: Tool[] = [
       },
       {
         q: 'Can I reorder or rotate pages before converting?',
-        a: 'Yes. Drag page cards to change the order, or sort them by name. Use the rotate left, rotate right and delete buttons in the toolbar, or on each card, before you press Finish.',
+        a: 'Yes. Drag page cards to change the order, or sort them by name. Use the Rotate left, Rotate right and Delete selected buttons in the toolbar, or the buttons on each card, before you click Convert.',
       },
       {
         q: 'How many images can I add to one PDF?',
@@ -65,11 +65,11 @@ export const tools: Tool[] = [
       },
       {
         q: 'Which image formats can I convert to PDF?',
-        a: 'JPG, PNG and WebP. Every image is turned into a full-quality JPEG page first, so the PDF stays compatible with every reader and printer.',
+        a: 'JPG, PNG and WebP. Each image is drawn to a canvas, rotation is applied, and the result is saved as a JPEG page for the PDF. Transparent areas become white. The Image quality menu sets the long-edge limit: Smaller file uses 1500 px, Balanced uses 2400 px and Max detail uses 3200 px.',
       },
       {
         q: 'Can I create separate PDFs instead of one file?',
-        a: 'Yes. Turn on “Separate PDFs” to get one PDF per image. The files are packed into a single ZIP download, and a single image gives a plain PDF.',
+        a: 'Yes. The Merge into one PDF checkbox is checked by default. Uncheck it to get a separate PDF for each image, packed into a single ZIP download.',
       },
     ],
     popular: true,

@@ -346,7 +346,7 @@ export default function ImagesToPdf({
       ? 'Your images never leave this device.'
       : `${targetItems.length} of ${ordered.length} image${ordered.length === 1 ? '' : 's'} will become ${
           separate && targetItems.length > 1 ? 'separate PDFs (ZIP)' : 'one PDF'
-        }${selectedItems.length > 0 ? ' — selected only' : ''}.`;
+        }${selectedItems.length > 0 ? ' (selected only)' : ''}.`;
 
   return (
     <>
@@ -448,7 +448,7 @@ export default function ImagesToPdf({
             <div className="studio-tips">
               <span>JPG · PNG · WebP</span>
               <span>Unlimited images</span>
-              <span>100% on your device</span>
+              <span>Drag to reorder</span>
             </div>
           </div>
         ) : (
@@ -716,7 +716,7 @@ export default function ImagesToPdf({
             <aside className="studio-panel" aria-label="PDF settings">
               <div className="studio-panel-head">
                 <h2>Images to PDF</h2>
-                <p>Choose the page layout before you convert.</p>
+                <p>Choose the layout, then convert.</p>
               </div>
 
               <div className="studio-field">
@@ -870,9 +870,6 @@ export default function ImagesToPdf({
                 Reset
               </button>
 
-              <p className="studio-safe">
-                <Icon name="lock" size={13} /> Files stay on your device. Nothing is uploaded.
-              </p>
             </aside>
           </div>
         )}

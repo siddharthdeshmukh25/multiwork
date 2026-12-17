@@ -53,7 +53,6 @@ export default function SiteHeader() {
         </Link>
 
         <nav className="nav" aria-label="Main">
-          <Link href="/tools">All tools</Link>
           <Link href="/tools/images-to-pdf">Images to PDF</Link>
           <Link href="/tools/merge-pdf">Merge PDF</Link>
           <Link href="/about">About</Link>

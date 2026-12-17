@@ -123,7 +123,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section ad-section">
         <div className="wrap">
           <BannerAd slot="home" />
           <AdSense slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME || ''} />
@@ -206,7 +206,7 @@ export default function HomePage() {
               </details>
             ))}
           </div>
-          <div style={{ marginTop: 40 }}>
+          <div className="ad-row">
             <BannerAd slot="home-bottom" />
           </div>
         </div>

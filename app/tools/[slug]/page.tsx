@@ -167,9 +167,9 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             Processed on your device. No upload, no account, no watermark.
           </p>
 
-          <div style={{ marginTop: 38 }}>
+          <div className="ad-row">
             <BannerAd slot={`tool-${tool.slug}`} />
-          <AdSense slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT || ''} />
+            <AdSense slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT || ''} />
           </div>
 
           {isImageGuide ? (
@@ -209,7 +209,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             </>
           )}
 
-          <div style={{ marginTop: 42 }}>
+          <div className="ad-row ad-row-bottom">
             <BannerAd slot={`tool-${tool.slug}-bottom`} />
           </div>
         </div>
