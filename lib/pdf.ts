@@ -110,9 +110,33 @@ export type RenderedImage = { blob: Blob; width: number; height: number };
  */
 export async function renderImage(
   file: File,
-  options: { rotation?: number; maxSide?: number; quality?: number } = {},
+  options: {
+    rotation?: number;
+    maxSide?: number;
+    quality?: number;
+    flipH?: boolean;
+    flipV?: boolean;
+    zoom?: number;
+    offsetX?: number;
+    offsetY?: number;
+    brightness?: number;
+    contrast?: number;
+    saturation?: number;
+  } = {},
 ): Promise<RenderedImage> {
-  const { rotation = 0, maxSide = 2400, quality = 0.9 } = options;
+  const {
+    rotation = 0,
+    maxSide = 2400,
+    quality = 0.9,
+    flipH = false,
+    flipV = false,
+    zoom = 1,
+    offsetX = 0,
+    offsetY = 0,
+    brightness = 100,
+    contrast = 100,
+    saturation = 100,
+  } = options;
   const image = await loadImage(file);
   const naturalWidth = image.naturalWidth || image.width;
   const naturalHeight = image.naturalHeight || image.height;
@@ -134,8 +158,23 @@ export async function renderImage(
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.translate(canvas.width / 2, canvas.height / 2);
   context.rotate((rotation * Math.PI) / 180);
+  if (flipH || flipV) context.scale(flipH ? -1 : 1, flipV ? -1 : 1);
   context.imageSmoothingQuality = 'high';
-  context.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
+  const safeZoom = Math.min(2.5, Math.max(1, zoom));
+  const zoomedWidth = drawWidth * safeZoom;
+  const zoomedHeight = drawHeight * safeZoom;
+  const shiftX = (Math.max(-45, Math.min(45, offsetX)) / 100) * zoomedWidth;
+  const shiftY = (Math.max(-45, Math.min(45, offsetY)) / 100) * zoomedHeight;
+  const filter = `brightness(${Math.max(20, Math.min(200, brightness))}%) contrast(${Math.max(20, Math.min(200, contrast))}%) saturate(${Math.max(0, Math.min(250, saturation))}%)`;
+  context.filter = filter;
+  context.drawImage(
+    image,
+    -zoomedWidth / 2 + shiftX,
+    -zoomedHeight / 2 + shiftY,
+    zoomedWidth,
+    zoomedHeight,
+  );
+  context.filter = 'none';
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(

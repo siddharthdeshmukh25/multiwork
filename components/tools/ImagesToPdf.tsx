@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import Icon from '@/components/Icon';
 import { Dropzone, Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
+import ImageEditor, { DEFAULT_IMAGE_EDITS, type ImageEditValues } from './ImageEditor';
 import {
   PAGE_SIZES,
   baseName,
@@ -10,7 +11,7 @@ import {
   type PageSizeKey,
 } from '@/lib/pdf';
 
-type Item = { id: string; file: File; url: string; rotation: number };
+type Item = { id: string; file: File; url: string } & ImageEditValues;
 type SizeOption = PageSizeKey | 'fit';
 type SortKey = 'manual' | 'name-asc' | 'name-desc';
 
@@ -43,19 +44,23 @@ export default function ImagesToPdf({
   const [result, setResult] = useState<{ blob: Blob; name: string; detail: string } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const counter = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<string | null>(null);
   const selectAllRef = useRef<HTMLInputElement>(null);
-  const studioRef = useRef<HTMLDivElement>(null);
-  const prevCount = useRef(0);
+
+  const editorOpen = items.length > 0 || result !== null;
+  const editingItem = editingId ? items.find((item) => item.id === editingId) ?? null : null;
 
   useEffect(() => {
-    if (prevCount.current === 0 && items.length > 0) {
-      studioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    prevCount.current = items.length;
-  }, [items.length]);
+    if (!editorOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [editorOpen]);
 
   const ordered = useMemo(() => {
     if (sort === 'manual') return items;
@@ -92,7 +97,7 @@ export default function ImagesToPdf({
         id: `image-${counter.current++}`,
         file,
         url: URL.createObjectURL(file),
-        rotation: 0,
+        ...DEFAULT_IMAGE_EDITS,
       })),
     ]);
   }
@@ -104,6 +109,17 @@ export default function ImagesToPdf({
       else next.add(id);
       return next;
     });
+  }
+
+  function selectOnly(id: string) {
+    setSelected(new Set([id]));
+  }
+
+  function updateItem(id: string, patch: Partial<ImageEditValues>) {
+    setItems((previous) =>
+      previous.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)),
+    );
+    setResult(null);
   }
 
   function toggleAll() {
@@ -130,6 +146,7 @@ export default function ImagesToPdf({
 
   function removeItems(ids: string[]) {
     if (ids.length === 0) return;
+    if (editingId && ids.includes(editingId)) setEditingId(null);
     const set = new Set(ids);
     setItems((previous) => {
       previous.forEach((entry) => {
@@ -172,12 +189,13 @@ export default function ImagesToPdf({
     }
     dragRef.current = id;
     event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain', id);
+    event.dataTransfer.setData('text/plain', `imgpdf:${id}`);
   }
 
   function onCardDragOver(event: DragEvent<HTMLElement>, index: number) {
     if (!dragRef.current) return;
     event.preventDefault();
+    event.stopPropagation();
     event.dataTransfer.dropEffect = 'move';
     setDropIndex(index);
   }
@@ -185,21 +203,27 @@ export default function ImagesToPdf({
   function onCardDrop(event: DragEvent<HTMLElement>, index: number) {
     if (!dragRef.current) return;
     event.preventDefault();
+    event.stopPropagation();
     const id = dragRef.current;
     dragRef.current = null;
     setDropIndex(null);
     reorder(id, index);
   }
 
+  function hasFiles(event: DragEvent<HTMLElement>) {
+    return Array.from(event.dataTransfer.types).includes('Files');
+  }
+
   function onZoneDragOver(event: DragEvent<HTMLDivElement>) {
-    if (dragRef.current) return;
+    if (dragRef.current || !hasFiles(event)) return;
     event.preventDefault();
     setDragging(true);
   }
 
   function onZoneDrop(event: DragEvent<HTMLDivElement>) {
-    if (dragRef.current) return;
+    if (dragRef.current || !hasFiles(event)) return;
     event.preventDefault();
+    event.stopPropagation();
     setDragging(false);
     if (event.dataTransfer.files?.length) addFiles(Array.from(event.dataTransfer.files));
   }
@@ -207,7 +231,18 @@ export default function ImagesToPdf({
   async function buildPdf(doc: Awaited<ReturnType<typeof import('pdf-lib').PDFDocument.create>>, list: Item[], maxSide: number) {
     const marginPoints = Number(margin) * 2.83465;
     for (const item of list) {
-      const rendered = await renderImage(item.file, { rotation: item.rotation, maxSide });
+      const rendered = await renderImage(item.file, {
+        rotation: item.rotation,
+        maxSide,
+        flipH: item.flipH,
+        flipV: item.flipV,
+        zoom: item.zoom,
+        offsetX: item.offsetX,
+        offsetY: item.offsetY,
+        brightness: item.brightness,
+        contrast: item.contrast,
+        saturation: item.saturation,
+      });
       const embedded = await doc.embedJpg(new Uint8Array(await rendered.blob.arrayBuffer()));
 
       let pageWidth: number;
@@ -323,6 +358,7 @@ export default function ImagesToPdf({
     items.forEach((item) => URL.revokeObjectURL(item.url));
     setItems([]);
     setSelected(new Set());
+    setEditingId(null);
     setResult(null);
     setError('');
     setProgress(0);
@@ -362,18 +398,8 @@ export default function ImagesToPdf({
         }}
       />
 
-      <div className="studio" ref={studioRef}>
-        {result ? (
-          <div className="studio-done">
-            <ResultPanel
-              blob={result.blob}
-              filename={result.name}
-              detail={result.detail}
-              onReset={reset}
-              resetLabel="Start over"
-            />
-          </div>
-        ) : items.length === 0 ? (
+      {!editorOpen && (
+        <div className="studio">
           <div className="select-screen">
             <div
               className={`select-box${dragging ? ' is-over' : ''}`}
@@ -451,8 +477,42 @@ export default function ImagesToPdf({
               <span>Drag to reorder</span>
             </div>
           </div>
-        ) : (
-          <div className="studio-body">
+        </div>
+      )}
+
+      {editorOpen && (
+        <div className="editor-overlay" role="dialog" aria-modal="true" aria-label="Images to PDF editor">
+          <div className="editor-topbar">
+            <button
+              type="button"
+              className="editor-back"
+              onClick={reset}
+              aria-label="Back to file selection"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6" />
+              </svg>
+              Back
+            </button>
+            <span className="editor-title">Images to PDF</span>
+            <span className="editor-count">
+              {result ? result.detail : `${ordered.length} page${ordered.length === 1 ? '' : 's'}`}
+            </span>
+          </div>
+          <div className="editor-scroll">
+            <div className="studio">
+              {result ? (
+                <div className="studio-done">
+                  <ResultPanel
+                    blob={result.blob}
+                    filename={result.name}
+                    detail={result.detail}
+                    onReset={reset}
+                    resetLabel="Start over"
+                  />
+                </div>
+              ) : (
+                <div className="studio-body">
             <section className="studio-canvas" aria-label="Image pages">
               <div className="studio-canvas-head">
                 <div>
@@ -461,19 +521,35 @@ export default function ImagesToPdf({
                   </span>
                   <h2>{items.length === 0 ? 'Add your images' : 'Arrange your pages'}</h2>
                 </div>
-                <button
-                  type="button"
-                  className={items.length === 0 ? 'studio-round' : 'studio-add-btn'}
-                  onClick={() => inputRef.current?.click()}
-                  disabled={busy}
-                  aria-label="Add images"
-                  title="Add images"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                  {items.length > 0 && <span>Add images</span>}
-                </button>
+                <div className="studio-head-actions">
+                  {selectedItems.length === 1 && (
+                    <button
+                      type="button"
+                      className="studio-edit-btn"
+                      onClick={() => setEditingId(selectedItems[0].id)}
+                      disabled={busy}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z" />
+                        <path d="M13.5 6.5l3 3" />
+                      </svg>
+                      <span>Edit image</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="studio-add-btn"
+                    onClick={() => inputRef.current?.click()}
+                    disabled={busy}
+                    aria-label="Add images"
+                    title="Add images"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    <span>Add images</span>
+                  </button>
+                </div>
               </div>
 
               {items.length === 0 ? (
@@ -572,6 +648,41 @@ export default function ImagesToPdf({
                     </button>
                     <button
                       type="button"
+                      className="studio-tool-btn"
+                      onClick={() => selectedItems.length === 1 && moveItem(selectedItems[0].id, -1)}
+                      disabled={
+                        selectedItems.length !== 1 ||
+                        ordered.findIndex((entry) => entry.id === selectedItems[0].id) <= 0 ||
+                        busy
+                      }
+                      aria-label="Move selected image earlier"
+                      title="Move earlier"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m14 7-5 5 5 5" />
+                      </svg>
+                      <span>Move earlier</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="studio-tool-btn"
+                      onClick={() => selectedItems.length === 1 && moveItem(selectedItems[0].id, 1)}
+                      disabled={
+                        selectedItems.length !== 1 ||
+                        ordered.findIndex((entry) => entry.id === selectedItems[0].id) >=
+                          ordered.length - 1 ||
+                        busy
+                      }
+                      aria-label="Move selected image later"
+                      title="Move later"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m10 7 5 5-5 5" />
+                      </svg>
+                      <span>Move later</span>
+                    </button>
+                    <button
+                      type="button"
                       className="studio-tool-btn danger"
                       onClick={removeTargets}
                       disabled={selectedItems.length === 0 || busy}
@@ -602,6 +713,7 @@ export default function ImagesToPdf({
                               dropIndex === index ? ' is-drop' : ''
                             }`}
                             draggable={sort === 'manual'}
+                            onClick={() => selectOnly(item.id)}
                             onDragStart={(event) => onCardDragStart(event, item.id)}
                             onDragEnd={() => {
                               dragRef.current = null;
@@ -614,6 +726,7 @@ export default function ImagesToPdf({
                               className="imgpdf-card-check"
                               type="checkbox"
                               checked={isSelected}
+                              onClick={(event) => event.stopPropagation()}
                               onChange={() => toggle(item.id)}
                               aria-label={`Select ${item.file.name}`}
                             />
@@ -626,61 +739,12 @@ export default function ImagesToPdf({
                                 className="imgpdf-thumb"
                                 src={item.url}
                                 alt={item.file.name}
-                                style={{ transform: `rotate(${item.rotation}deg)` }}
+                                draggable={false}
+                                style={{
+                                  transform: `rotate(${item.rotation}deg) scale(${item.zoom}) scale(${item.flipH ? -1 : 1}, ${item.flipV ? -1 : 1})`,
+                                  filter: `brightness(${item.brightness}%) contrast(${item.contrast}%) saturate(${item.saturation}%)`,
+                                }}
                               />
-                              <div className="imgpdf-card-actions">
-                                <button
-                                  type="button"
-                                  className="imgpdf-move"
-                                  title="Move earlier"
-                                  aria-label={`Move ${item.file.name} earlier`}
-                                  disabled={index === 0}
-                                  onClick={() => moveItem(item.id, -1)}
-                                >
-                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <path d="m14 7-5 5 5 5" />
-                                  </svg>
-                                </button>
-                                <button
-                                  type="button"
-                                  className="imgpdf-move"
-                                  title="Move later"
-                                  aria-label={`Move ${item.file.name} later`}
-                                  disabled={index === ordered.length - 1}
-                                  onClick={() => moveItem(item.id, 1)}
-                                >
-                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <path d="m10 7 5 5-5 5" />
-                                  </svg>
-                                </button>
-                                <button
-                                  type="button"
-                                  title="Rotate left"
-                                  aria-label={`Rotate ${item.file.name} left`}
-                                  onClick={() => rotateItems([item.id], -90)}
-                                >
-                                  <Icon name="rotate" size={15} className="flip-x" />
-                                </button>
-                                <button
-                                  type="button"
-                                  title="Rotate right"
-                                  aria-label={`Rotate ${item.file.name} right`}
-                                  onClick={() => rotateItems([item.id], 90)}
-                                >
-                                  <Icon name="rotate" size={15} />
-                                </button>
-                                <button
-                                  type="button"
-                                  title="Remove"
-                                  className="danger"
-                                  aria-label={`Remove ${item.file.name}`}
-                                  onClick={() => removeItems([item.id])}
-                                >
-                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                                    <path d="M6 6l12 12M18 6 6 18" />
-                                  </svg>
-                                </button>
-                              </div>
                             </div>
                             <div className="imgpdf-card-name" title={item.file.name}>
                               {item.file.name}
@@ -871,9 +935,23 @@ export default function ImagesToPdf({
               </button>
 
             </aside>
+                </div>
+              )}
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      {editingItem && (
+        <ImageEditor
+          name={editingItem.file.name}
+          url={editingItem.url}
+          values={editingItem}
+          onChange={(patch) => updateItem(editingItem.id, patch)}
+          onReset={() => updateItem(editingItem.id, DEFAULT_IMAGE_EDITS)}
+          onClose={() => setEditingId(null)}
+        />
+      )}
 
       <ProcessingModal
         open={busy}
