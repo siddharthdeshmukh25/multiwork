@@ -15,11 +15,11 @@ const SITE = 'https://www.multiwork.in';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: 'Free PDF Tools Online — No Upload Needed | MultiWork',
+    default: 'Free PDF Tools Online — 100% Private, Instant & No Upload | MultiWork',
     template: '%s | MultiWork',
   },
   description:
-    'Free online PDF tools that run in your browser: merge, split and convert images to PDF online for free. No upload, no sign-up, no watermarks. Try them now.',
+    '⚡ 100% Free PDF tools running directly in your browser—zero file uploads, total privacy. Merge, split, compress, edit, and convert images to PDF instantly without sign-up or watermarks. Secure, lightning-fast, and completely unrestricted. Try it now!',
   applicationName: 'MultiWork',
   authors: [{ name: 'MultiWork' }],
   manifest: '/manifest.webmanifest',
@@ -32,15 +32,16 @@ export const metadata: Metadata = {
     type: 'website',
     url: SITE,
     siteName: 'MultiWork',
-    title: 'Free PDF Tools Online — No Upload Needed | MultiWork',
+    title: 'Free PDF Tools Online — 100% Private, Instant & No Upload | MultiWork',
     description:
-      'Convert, merge, split and tidy up PDFs for free. No uploads, no sign-up, no watermarks — the files never leave your device.',
+      '⚡ 100% Free PDF tools running directly in your browser—zero file uploads, total privacy. Merge, split, compress, edit, and convert images to PDF instantly without sign-up or watermarks.',
 
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Free PDF Tools Online — No Upload Needed | MultiWork',
-    description: 'Images to PDF, merge, split, rotate and more. Free, private and instant.',
+    title: 'Free PDF Tools Online — 100% Private, Instant & No Upload | MultiWork',
+    description:
+      '⚡ 100% Free PDF tools running directly in your browser—zero file uploads, total privacy. Merge, split, compress, edit, and convert images to PDF instantly.',
   },
   other: {
     monetag: '527af25891ada7b35123c65f85ce15cc',

@@ -7,6 +7,9 @@ import AdSense from '@/components/AdSense';
 import { SITE_NAME, SITE_URL, tools } from '@/lib/tools';
 
 export const metadata: Metadata = {
+  title: { absolute: 'Free PDF Tools Online — 100% Private, Instant & No Upload | MultiWork' },
+  description:
+    '⚡ 100% Free PDF tools running directly in your browser—zero file uploads, total privacy. Merge, split, compress, edit, and convert images to PDF instantly without sign-up or watermarks. Secure, lightning-fast, and completely unrestricted. Try it now!',
   alternates: { canonical: '/' },
 };
 
