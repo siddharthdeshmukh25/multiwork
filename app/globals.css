@@ -2293,15 +2293,10 @@ select:disabled {
   max-width: 728px;
   min-height: 90px;
 }
-.ad-slot--leaderboard .ad-body.ad-desktop {
+.ad-slot--leaderboard .ad-body {
   width: 728px;
   min-height: 90px;
   display: block;
-}
-.ad-slot--leaderboard .ad-body.ad-mobile {
-  width: 320px;
-  min-height: 50px;
-  display: none;
 }
 
 /* hero (below dropzone): 728x90 desktop / 300x250 mobile */
@@ -2309,15 +2304,10 @@ select:disabled {
   max-width: 728px;
   min-height: 90px;
 }
-.ad-slot--hero .ad-body.ad-desktop {
+.ad-slot--hero .ad-body {
   width: 728px;
   min-height: 90px;
   display: block;
-}
-.ad-slot--hero .ad-body.ad-mobile {
-  width: 300px;
-  min-height: 250px;
-  display: none;
 }
 
 /* single-size slots */
@@ -2354,21 +2344,17 @@ select:disabled {
     max-width: 320px;
     min-height: 50px;
   }
-  .ad-slot--leaderboard .ad-body.ad-desktop {
-    display: none;
-  }
-  .ad-slot--leaderboard .ad-body.ad-mobile {
-    display: block;
+  .ad-slot--leaderboard .ad-body {
+    width: 320px;
+    min-height: 50px;
   }
   .ad-slot--hero {
     max-width: 300px;
     min-height: 250px;
   }
-  .ad-slot--hero .ad-body.ad-desktop {
-    display: none;
-  }
-  .ad-slot--hero .ad-body.ad-mobile {
-    display: block;
+  .ad-slot--hero .ad-body {
+    width: 300px;
+    min-height: 250px;
   }
 }
 
