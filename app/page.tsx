@@ -183,17 +183,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section home-faq-section">
         <div className="wrap">
-          <div className="section-head">
-            <div>
-              <h2>Questions people ask</h2>
-              <p>Short answers to the things that matter before you hand over a document.</p>
-            </div>
+          <div className="home-faq-head">
+            <span className="home-faq-eyebrow">
+              <i aria-hidden="true" /> Quick answers
+            </span>
+            <h2>Questions people ask</h2>
+            <p>Short answers to the things that matter before you hand over a document.</p>
+            <span className="home-faq-line" aria-hidden="true" />
           </div>
-          <div className="faq">
-            {faqs.map((item) => (
-              <details key={item.q}>
+          <div className="faq faq-home">
+            {faqs.map((item, index) => (
+              <details key={item.q} style={{ animationDelay: `${index * 90}ms` }}>
                 <summary>{item.q}</summary>
                 <p>{item.a}</p>
               </details>
