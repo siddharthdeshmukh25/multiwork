@@ -14,6 +14,10 @@ export type IconName =
   | 'label'
   | 'word'
   | 'excel'
+  | 'pdf'
+  | 'meesho'
+  | 'amazon'
+  | 'flipkart'
   | 'arrow'
   | 'check'
   | 'upload'
@@ -111,6 +115,35 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M5 3h9l5 5v13H5z" />
       <path d="M14 3v5h5" />
       <path d="m8.5 11 5.5 6M14 11l-5.5 6" />
+    </>
+  ),
+  pdf: (
+    <>
+      <path d="M6 3h8l4 4v14H6z" />
+      <path d="M14 3v5h5" />
+      <path d="M9.5 12h5M9.5 15h5M9.5 18h3" />
+    </>
+  ),
+  meesho: (
+    <>
+      <path d="M5.5 8h13l1 12h-15l1-12Z" />
+      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+      <path d="m9 16.5 1.4-4 1.6 2.8 1.6-2.8 1.4 4" />
+    </>
+  ),
+  amazon: (
+    <>
+      <path d="M5.5 8h13l1 12h-15l1-12Z" />
+      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+      <path d="M8 15c2.4 1.8 5.6 1.8 8-.2" />
+      <path d="m14.4 15.8 1.8.4-.3-1.8" />
+    </>
+  ),
+  flipkart: (
+    <>
+      <path d="M5.5 8h13l1 12h-15l1-12Z" />
+      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+      <path d="M10 12h4.5M10 12v5" />
     </>
   ),
   arrow: (

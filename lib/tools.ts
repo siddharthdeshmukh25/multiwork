@@ -368,7 +368,7 @@ export const tools: Tool[] = [
     description:
       'Arrange Meesho shipping labels 4 per A4 page for easy printing. Free, private and done in your browser — no uploads, no watermarks. No sign-up.',
     keywords: ['meesho label pdf', 'meesho shipping label 4 per page', 'meesho label print sheet', 'meesho label pdf 4 per page', 'print meesho labels a4', 'meesho label sheet maker', 'meesho label pdf free', 'meesho shipping label print', 'meesho label 4 per page', 'meesho label pdf no upload', 'meesho label sheet online', 'meesho label print free', 'meesho label pdf private', 'meesho label pdf browser', 'meesho label pdf no watermark'],
-    icon: 'label',
+    icon: 'meesho',
     kind: 'pdf',
     accepts: 'application/pdf',
     steps: [
@@ -399,7 +399,7 @@ export const tools: Tool[] = [
     description:
       'Arrange Amazon shipping labels 4 per A4 page for easy printing. Free, private and done in your browser — no uploads, no watermarks. No sign-up.',
     keywords: ['amazon label pdf', 'amazon shipping label 4 per page', 'amazon label print sheet', 'amazon label pdf 4 per page', 'print amazon labels a4', 'amazon label sheet maker', 'amazon label pdf free', 'amazon shipping label print', 'amazon label 4 per page', 'amazon label pdf no upload', 'amazon label sheet online', 'amazon label print free', 'amazon label pdf private', 'amazon label pdf browser', 'amazon label pdf no watermark'],
-    icon: 'label',
+    icon: 'amazon',
     kind: 'pdf',
     accepts: 'application/pdf',
     steps: [
@@ -430,7 +430,7 @@ export const tools: Tool[] = [
     description:
       'Arrange Flipkart shipping labels 4 per A4 page for easy printing. Free, private and done in your browser — no uploads, no watermarks. No sign-up.',
     keywords: ['flipkart label pdf', 'flipkart shipping label 4 per page', 'flipkart label print sheet', 'flipkart label pdf 4 per page', 'print flipkart labels a4', 'flipkart label sheet maker', 'flipkart label pdf free', 'flipkart shipping label print', 'flipkart label 4 per page', 'flipkart label pdf no upload', 'flipkart label sheet online', 'flipkart label print free', 'flipkart label pdf private', 'flipkart label pdf browser', 'flipkart label pdf no watermark'],
-    icon: 'label',
+    icon: 'flipkart',
     kind: 'pdf',
     accepts: 'application/pdf',
     steps: [

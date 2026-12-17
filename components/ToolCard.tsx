@@ -24,8 +24,8 @@ const anchors: Record<string, string> = {
 export default function ToolCard({ tool }: { tool: Tool }) {
   return (
     <a href={`/tools/${tool.slug}`} className="tool-card">
-      <span className="tool-icon" aria-hidden="true">
-        <Icon name={tool.icon} size={19} />
+      <span className={`tool-icon icon-${tool.icon}`} aria-hidden="true">
+        <Icon name={tool.icon} size={20} strokeWidth={1.8} />
       </span>
       <div>
         <h3>{anchors[tool.slug] ?? tool.name}</h3>
