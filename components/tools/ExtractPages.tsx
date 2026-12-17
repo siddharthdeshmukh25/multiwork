@@ -5,6 +5,7 @@ import type { PDFDocument } from 'pdf-lib';
 import PdfPicker from '@/components/PdfPicker';
 import { Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName, loadPdf, nextFrame, parsePages } from '@/lib/pdf';
+import EditorShell from '@/components/EditorShell';
 
 const STEPS = ['Opening the PDF', 'Picking the pages', 'Copying them across', 'Saving the new file'];
 
@@ -77,7 +78,12 @@ export default function ExtractPages() {
   }
 
   return (
-    <>
+    <EditorShell
+      open={Boolean(file)}
+      title="Extract PDF pages"
+      status={`${total ?? 1} pages`}
+      onBack={reset}
+    >
       <div className="workspace-body">
         {result ? (
           <ResultPanel blob={result.blob} filename={result.name} detail={result.detail} onReset={reset} resetLabel="Extract more" />
@@ -123,6 +129,6 @@ export default function ExtractPages() {
       </div>
 
       <ProcessingModal open={busy} title="Extracting pages" subtitle={file?.name} percent={progress} steps={STEPS} />
-    </>
+    </EditorShell>
   );
 }

@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
+import EditorShell from '@/components/EditorShell';
 import { Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName } from '@/lib/pdf';
 
@@ -372,6 +373,12 @@ export default function LabelTool({ marketplace }: { marketplace: Market }) {
   }
 
   return (
+    <EditorShell
+      open={stage !== 'upload'}
+      title={`${brand.name} Labels`}
+      status={`${stats.totalPages} label${stats.totalPages === 1 ? '' : 's'}`}
+      onBack={reset}
+    >
     <div className={`lt lt-${marketplace}`}>
       <input
         ref={inputRef}
@@ -737,5 +744,6 @@ export default function LabelTool({ marketplace }: { marketplace: Market }) {
         steps={STEPS}
       />
     </div>
+    </EditorShell>
   );
 }

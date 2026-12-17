@@ -5,6 +5,7 @@ import PdfPicker from '@/components/PdfPicker';
 import { Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName } from '@/lib/pdf';
 import { escapeHtml, extractPdfLines } from '@/lib/office';
+import EditorShell from '@/components/EditorShell';
 
 const STEPS = ['Opening the PDF', 'Finding rows and columns', 'Building the workbook', 'Saving the spreadsheet'];
 
@@ -59,7 +60,12 @@ export default function PdfToExcel() {
   }
 
   return (
-    <>
+    <EditorShell
+      open={Boolean(file)}
+      title="PDF to Excel"
+      status={file?.name}
+      onBack={reset}
+    >
       <div className="workspace-body">
         {result ? (
           <ResultPanel
@@ -102,6 +108,6 @@ export default function PdfToExcel() {
         percent={progress}
         steps={STEPS}
       />
-    </>
+    </EditorShell>
   );
 }

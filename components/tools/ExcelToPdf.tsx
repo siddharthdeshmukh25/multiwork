@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Dropzone, Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName, formatBytes } from '@/lib/pdf';
 import { fitText, readXlsx } from '@/lib/office';
+import EditorShell from '@/components/EditorShell';
 
 const STEPS = ['Reading the spreadsheet', 'Collecting rows and columns', 'Drawing the tables', 'Saving the PDF'];
 
@@ -147,7 +148,12 @@ export default function ExcelToPdf() {
   }
 
   return (
-    <>
+    <EditorShell
+      open={Boolean(file)}
+      title="Excel to PDF"
+      status={file?.name}
+      onBack={reset}
+    >
       <div className="workspace-body">
         {result ? (
           <ResultPanel
@@ -215,6 +221,6 @@ export default function ExcelToPdf() {
         percent={progress}
         steps={STEPS}
       />
-    </>
+    </EditorShell>
   );
 }

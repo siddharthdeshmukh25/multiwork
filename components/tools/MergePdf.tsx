@@ -5,6 +5,7 @@ import type { PDFDocument } from 'pdf-lib';
 import Icon from '@/components/Icon';
 import { Dropzone, Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName, formatBytes, loadPdf, nextFrame } from '@/lib/pdf';
+import EditorShell from '@/components/EditorShell';
 
 const STEPS = ['Opening the PDFs', 'Copying pages', 'Joining the documents', 'Saving the file'];
 
@@ -82,7 +83,12 @@ export default function MergePdf() {
   }
 
   return (
-    <>
+    <EditorShell
+      open={files.length > 0}
+      title="Merge PDF"
+      status={`${files.length} file${files.length === 1 ? '' : 's'}`}
+      onBack={reset}
+    >
       <div className="workspace-body">
         {result ? (
           <ResultPanel
@@ -186,6 +192,6 @@ export default function MergePdf() {
         percent={progress}
         steps={STEPS}
       />
-    </>
+    </EditorShell>
   );
 }

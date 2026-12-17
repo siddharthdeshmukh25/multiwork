@@ -5,6 +5,7 @@ import { useState } from 'react';
 import PdfPicker from '@/components/PdfPicker';
 import { Field, Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName, loadPdf, nextFrame, parsePages } from '@/lib/pdf';
+import EditorShell from '@/components/EditorShell';
 
 const STEPS = ['Opening the PDF', 'Measuring the pages', 'Stamping the numbers', 'Saving the file'];
 
@@ -125,7 +126,12 @@ export default function PageNumbers() {
   }
 
   return (
-    <>
+    <EditorShell
+      open={Boolean(file)}
+      title="Add page numbers"
+      status={`${total ?? 1} pages`}
+      onBack={reset}
+    >
       <div className="workspace-body">
         {result ? (
           <ResultPanel blob={result.blob} filename={result.name} detail={result.detail} onReset={reset} resetLabel="Number another" />
@@ -202,6 +208,6 @@ export default function PageNumbers() {
       </div>
 
       <ProcessingModal open={busy} title="Adding page numbers" subtitle={file?.name} percent={progress} steps={STEPS} />
-    </>
+    </EditorShell>
   );
 }

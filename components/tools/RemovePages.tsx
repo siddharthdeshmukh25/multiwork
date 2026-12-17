@@ -5,6 +5,7 @@ import type { PDFDocument } from 'pdf-lib';
 import PdfPicker from '@/components/PdfPicker';
 import { Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName, loadPdf, nextFrame, parsePages } from '@/lib/pdf';
+import EditorShell from '@/components/EditorShell';
 
 const STEPS = ['Opening the PDF', 'Finding the pages', 'Removing them', 'Saving the clean copy'];
 
@@ -83,7 +84,12 @@ export default function RemovePages() {
   }
 
   return (
-    <>
+    <EditorShell
+      open={Boolean(file)}
+      title="Remove PDF pages"
+      status={`${total ?? 1} pages`}
+      onBack={reset}
+    >
       <div className="workspace-body">
         {result ? (
           <ResultPanel blob={result.blob} filename={result.name} detail={result.detail} onReset={reset} resetLabel="Remove more" />
@@ -127,6 +133,6 @@ export default function RemovePages() {
       </div>
 
       <ProcessingModal open={busy} title="Removing pages" subtitle={file?.name} percent={progress} steps={STEPS} />
-    </>
+    </EditorShell>
   );
 }

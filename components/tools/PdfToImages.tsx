@@ -4,6 +4,7 @@ import { useState } from 'react';
 import PdfPicker from '@/components/PdfPicker';
 import { Field, Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName, loadPdf, nextFrame } from '@/lib/pdf';
+import EditorShell from '@/components/EditorShell';
 
 const STEPS = ['Opening the PDF', 'Rendering each page', 'Compressing images', 'Packing the ZIP'];
 
@@ -122,7 +123,12 @@ export default function PdfToImages() {
   }
 
   return (
-    <>
+    <EditorShell
+      open={Boolean(file)}
+      title="PDF to images"
+      status={`${total ?? 1} pages`}
+      onBack={reset}
+    >
       <div className="workspace-body">
         {result ? (
           <ResultPanel blob={result.blob} filename={result.name} detail={result.detail} onReset={reset} resetLabel="Convert another" />
@@ -170,6 +176,6 @@ export default function PdfToImages() {
       </div>
 
       <ProcessingModal open={busy} title="Rendering your pages" subtitle={file?.name} percent={progress} steps={STEPS} />
-    </>
+    </EditorShell>
   );
 }

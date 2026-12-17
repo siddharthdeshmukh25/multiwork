@@ -5,6 +5,7 @@ import type { PDFDocument } from 'pdf-lib';
 import PdfPicker from '@/components/PdfPicker';
 import { Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName, loadPdf, nextFrame } from '@/lib/pdf';
+import EditorShell from '@/components/EditorShell';
 
 type Group = { label: string; pages: number[] };
 const STEPS = ['Opening the PDF', 'Splitting the pages', 'Naming the files', 'Packing the ZIP'];
@@ -125,7 +126,12 @@ export default function SplitPdf() {
   }
 
   return (
-    <>
+    <EditorShell
+      open={Boolean(file)}
+      title="Split PDF"
+      status={file?.name}
+      onBack={reset}
+    >
       <div className="workspace-body">
         {result ? (
           <ResultPanel
@@ -190,6 +196,6 @@ export default function SplitPdf() {
         percent={progress}
         steps={STEPS}
       />
-    </>
+    </EditorShell>
   );
 }

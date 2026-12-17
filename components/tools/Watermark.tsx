@@ -5,6 +5,7 @@ import type { PDFDocument } from 'pdf-lib';
 import PdfPicker from '@/components/PdfPicker';
 import { Field, Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName, loadPdf, nextFrame, parsePages } from '@/lib/pdf';
+import EditorShell from '@/components/EditorShell';
 
 const STEPS = ['Opening the PDF', 'Preparing the text', 'Placing the watermark', 'Saving the file'];
 
@@ -117,7 +118,12 @@ export default function Watermark() {
   }
 
   return (
-    <>
+    <EditorShell
+      open={Boolean(file)}
+      title="Add watermark"
+      status={`${total ?? 1} pages`}
+      onBack={reset}
+    >
       <div className="workspace-body">
         {result ? (
           <ResultPanel blob={result.blob} filename={result.name} detail={result.detail} onReset={reset} resetLabel="Watermark another" />
@@ -202,6 +208,6 @@ export default function Watermark() {
       </div>
 
       <ProcessingModal open={busy} title="Adding the watermark" subtitle={file?.name} percent={progress} steps={STEPS} />
-    </>
+    </EditorShell>
   );
 }

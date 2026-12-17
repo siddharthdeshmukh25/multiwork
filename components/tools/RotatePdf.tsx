@@ -4,6 +4,7 @@ import { useState } from 'react';
 import PdfPicker from '@/components/PdfPicker';
 import { Field, Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName, loadPdf, nextFrame, parsePages } from '@/lib/pdf';
+import EditorShell from '@/components/EditorShell';
 
 const STEPS = ['Opening the PDF', 'Reading page orientation', 'Rotating pages', 'Saving the file'];
 
@@ -84,7 +85,12 @@ export default function RotatePdf() {
   }
 
   return (
-    <>
+    <EditorShell
+      open={Boolean(file)}
+      title="Rotate PDF"
+      status={`${total ?? 1} pages`}
+      onBack={reset}
+    >
       <div className="workspace-body">
         {result ? (
           <ResultPanel blob={result.blob} filename={result.name} detail={result.detail} onReset={reset} resetLabel="Rotate another" />
@@ -131,6 +137,6 @@ export default function RotatePdf() {
       </div>
 
       <ProcessingModal open={busy} title="Rotating pages" subtitle={file?.name} percent={progress} steps={STEPS} />
-    </>
+    </EditorShell>
   );
 }

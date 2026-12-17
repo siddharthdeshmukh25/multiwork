@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Dropzone, Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName, formatBytes } from '@/lib/pdf';
 import { readDocx, wrapText } from '@/lib/office';
+import EditorShell from '@/components/EditorShell';
 
 const STEPS = ['Reading the Word file', 'Extracting paragraphs', 'Laying out the pages', 'Saving the PDF'];
 
@@ -105,7 +106,12 @@ export default function WordToPdf() {
   }
 
   return (
-    <>
+    <EditorShell
+      open={Boolean(file)}
+      title="Word to PDF"
+      status={file?.name}
+      onBack={reset}
+    >
       <div className="workspace-body">
         {result ? (
           <ResultPanel
@@ -173,6 +179,6 @@ export default function WordToPdf() {
         percent={progress}
         steps={STEPS}
       />
-    </>
+    </EditorShell>
   );
 }
