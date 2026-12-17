@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: '%s | MultiWork',
   },
   description:
-    '⚡ 100% Free PDF tools running directly in your browser—zero file uploads, total privacy. Merge, split, compress, edit, and convert images to PDF instantly without sign-up or watermarks. Secure, lightning-fast, and completely unrestricted. Try it now!',
+    'Free PDF tools in your browser: merge, split, rotate, number, watermark and convert images to PDF. No uploads, no sign-up, no watermarks. 100% private.',
   applicationName: 'MultiWork',
   authors: [{ name: 'MultiWork' }],
   manifest: '/manifest.webmanifest',
@@ -34,14 +34,14 @@ export const metadata: Metadata = {
     siteName: 'MultiWork',
     title: 'Free PDF Tools Online — 100% Private, Instant & No Upload | MultiWork',
     description:
-      '⚡ 100% Free PDF tools running directly in your browser—zero file uploads, total privacy. Merge, split, compress, edit, and convert images to PDF instantly without sign-up or watermarks.',
+      'Free PDF tools in your browser: merge, split, rotate, number, watermark and convert images to PDF. No uploads, no sign-up, no watermarks. 100% private.',
 
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Free PDF Tools Online — 100% Private, Instant & No Upload | MultiWork',
     description:
-      '⚡ 100% Free PDF tools running directly in your browser—zero file uploads, total privacy. Merge, split, compress, edit, and convert images to PDF instantly.',
+      'Free PDF tools in your browser: merge, split, rotate, number, watermark and convert images to PDF. No uploads, no sign-up, no watermarks. 100% private.',
   },
   other: {
     monetag: '527af25891ada7b35123c65f85ce15cc',
