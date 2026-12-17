@@ -7,7 +7,7 @@ import { tools } from '@/lib/tools';
 export const metadata: Metadata = {
   title: 'All PDF Tools — Free Online PDF Converters',
   description:
-    'Every MultiWork tool in one place: images to PDF, merge, split, extract or remove pages, rotate, page numbers, watermarks and PDF to images. Free and processed in your browser.',
+    'All MultiWork PDF tools in one place: convert images to PDF, merge, split, rotate, edit pages, add page numbers or watermarks. Free, in your browser.',
   alternates: { canonical: '/tools' },
 };
 

@@ -109,7 +109,7 @@ export default function HomePage() {
               <p>Each tool has its own page, so you only load what you came for.</p>
             </div>
             <Link href="/tools" className="btn btn-outline">
-              View all
+              View all PDF tools
             </Link>
           </div>
           <div className="tool-grid">
