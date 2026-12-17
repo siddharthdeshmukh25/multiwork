@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy',
+  title: 'Privacy Policy — Your Files Stay on Device',
   description:
     'How MultiWork handles your documents, what is stored in your browser, and what advertising partners may collect.',
   alternates: { canonical: '/privacy' },

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'About MultiWork',
+  title: 'About MultiWork — Free Private PDF Tools',
   description:
     'Why MultiWork exists: a small set of PDF tools that run inside your browser, without accounts, uploads or watermarks.',
   alternates: { canonical: '/about' },

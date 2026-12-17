@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Terms of Use',
+  title: 'Terms of Use — Free PDF Tools Rules',
   description: 'The terms that apply when you use the MultiWork tools and website.',
   alternates: { canonical: '/terms' },
 };

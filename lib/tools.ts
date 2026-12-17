@@ -30,7 +30,7 @@ export const tools: Tool[] = [
     heading: 'Convert images to PDF',
     intro:
       'Drop a few photos, scans or screenshots and get a single tidy PDF. Pick the paper size, orientation and margin, reorder the pages, then download. Everything happens in your browser.',
-    title: 'Images to PDF Converter — JPG, PNG & WebP to PDF',
+    title: 'Images to PDF — Convert JPG, PNG & WebP Free',
     description:
       'Convert JPG, PNG and WebP images to PDF online for free. Reorder pages, choose A4 or Letter, set margins and download a print-ready PDF in seconds. No upload, no watermark.',
     keywords: ['images to pdf', 'jpg to pdf', 'png to pdf', 'convert images to pdf', 'photo to pdf'],
@@ -66,7 +66,7 @@ export const tools: Tool[] = [
     heading: 'JPG to PDF',
     intro:
       'The quickest route from camera roll to document. Add your JPG photos, arrange the order and export one PDF with consistent page sizes — ideal for receipts, ID copies and university submissions.',
-    title: 'JPG to PDF Converter — Turn Photos into a PDF',
+    title: 'JPG to PDF — Convert Photos to PDF Online Free',
     description:
       'Turn JPG photos into a PDF online, free and without watermarks. Arrange pages, pick A4 or Letter, and download a clean document from your phone or computer.',
     keywords: ['jpg to pdf', 'jpeg to pdf', 'photo to pdf', 'convert jpg to pdf online'],
@@ -98,7 +98,7 @@ export const tools: Tool[] = [
     heading: 'Merge PDF files',
     intro:
       'Combine reports, contracts or scanned chapters into a single file. Add the PDFs, move them into the right order and merge — page sizes and quality are preserved exactly.',
-    title: 'Merge PDF — Combine Multiple PDF Files Into One',
+    title: 'Merge PDF — Combine PDF Files Online Free',
     description:
       'Merge two or more PDF files into one document for free. Drag files into order and combine them in your browser — no uploads, no watermark, no page limit.',
     keywords: ['merge pdf', 'combine pdf', 'join pdf files', 'pdf merger online free'],
@@ -130,7 +130,7 @@ export const tools: Tool[] = [
     heading: 'Split a PDF',
     intro:
       'Break a long document into smaller pieces. Choose one file per page, or type ranges like 1-3, 4-6 and get a tidy ZIP with every part named after its pages.',
-    title: 'Split PDF — Separate Pages or Custom Ranges',
+    title: 'Split PDF — Separate Pages & Ranges Free',
     description:
       'Split a PDF into single pages or custom ranges online for free. Download the results as a ZIP, processed entirely in your browser.',
     keywords: ['split pdf', 'separate pdf pages', 'split pdf into ranges', 'pdf splitter'],
@@ -161,7 +161,7 @@ export const tools: Tool[] = [
     heading: 'Extract pages from a PDF',
     intro:
       'Pull the useful pages out of a long report without touching the rest. Enter the pages you want in the order you want them and save a new, smaller PDF.',
-    title: 'Extract Pages from PDF — Save Selected Pages',
+    title: 'Extract Pages from PDF — Free Online Tool',
     description:
       'Extract selected pages from any PDF into a new document, free and in your browser. Enter pages or ranges and download the result instantly.',
     keywords: ['extract pdf pages', 'save pages from pdf', 'pdf page extractor'],
@@ -192,7 +192,7 @@ export const tools: Tool[] = [
     heading: 'Remove pages from a PDF',
     intro:
       'Get rid of blank scans, cover sheets or pages you should not share. List the pages to remove and download a PDF with everything else intact.',
-    title: 'Remove Pages from PDF — Delete Unwanted Pages',
+    title: 'Remove Pages from PDF — Delete Pages Free',
     description:
       'Delete pages from a PDF online for free. Enter the pages to remove and download a clean copy, processed locally with no uploads.',
     keywords: ['remove pdf pages', 'delete pages from pdf', 'pdf page remover'],
@@ -223,7 +223,7 @@ export const tools: Tool[] = [
     heading: 'Rotate PDF pages',
     intro:
       'Scanned upside down or sideways? Rotate every page or just the ones that need it, then download a PDF that opens the right way round in any viewer.',
-    title: 'Rotate PDF — Turn Pages 90°, 180° or 270°',
+    title: 'Rotate PDF — Turn Pages Online Free',
     description:
       'Rotate PDF pages online for free. Rotate all pages or a selection by 90, 180 or 270 degrees and download the corrected PDF instantly.',
     keywords: ['rotate pdf', 'rotate pdf pages', 'fix sideways pdf', 'turn pdf page'],
@@ -254,7 +254,7 @@ export const tools: Tool[] = [
     heading: 'Add page numbers to a PDF',
     intro:
       'Number a document before printing or sending it. Choose the position, start number and style — plain digits or “Page 3 of 12” — and every page is stamped in a real, selectable font.',
-    title: 'Add Page Numbers to PDF — Free & No Watermark',
+    title: 'Add Page Numbers to PDF — Free Online',
     description:
       'Add page numbers to a PDF in any corner, with custom start number and “Page X of Y” style. Free, watermark-free and done in your browser.',
     keywords: ['add page numbers to pdf', 'pdf page numbers', 'number pdf pages'],
@@ -285,7 +285,7 @@ export const tools: Tool[] = [
     heading: 'Add a watermark to a PDF',
     intro:
       'Mark a document before it leaves your hands. Write your text, set the size, opacity and angle, and the watermark is placed on top of every page or only the pages you choose.',
-    title: 'Add Watermark to PDF — Text Watermark Online',
+    title: 'Add Watermark to PDF — Free Text Watermark',
     description:
       'Add a text watermark to your PDF with custom size, colour, opacity and rotation. Free, no sign-up, processed entirely on your device.',
     keywords: ['add watermark to pdf', 'pdf watermark', 'confidential watermark pdf'],
@@ -316,7 +316,7 @@ export const tools: Tool[] = [
     heading: 'Convert PDF pages to images',
     intro:
       'Turn pages into pictures for slides, chat or a website. Pick the resolution and format, and download a ZIP with one image per page named in order.',
-    title: 'PDF to Images — Convert PDF Pages to PNG or JPG',
+    title: 'PDF to Images — Convert PDF to JPG or PNG Free',
     description:
       'Convert PDF pages to high-quality PNG or JPG images online. Choose the resolution and download all pages as a ZIP, free and without uploads.',
     keywords: ['pdf to image', 'pdf to jpg', 'pdf to png', 'convert pdf pages to images'],

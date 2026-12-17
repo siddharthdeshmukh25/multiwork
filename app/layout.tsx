@@ -13,7 +13,7 @@ const SITE = 'https://www.multiwork.in';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
-    default: 'MultiWork — Free PDF Tools That Run in Your Browser',
+    default: 'Free PDF Tools Online — No Upload Needed | MultiWork',
     template: '%s | MultiWork',
   },
   description:
@@ -40,14 +40,14 @@ export const metadata: Metadata = {
     type: 'website',
     url: SITE,
     siteName: 'MultiWork',
-    title: 'MultiWork — Free PDF Tools That Run in Your Browser',
+    title: 'Free PDF Tools Online — No Upload Needed | MultiWork',
     description:
       'Convert, merge, split and tidy up PDFs for free. No uploads, no sign-up, no watermarks — the files never leave your device.',
 
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'MultiWork — Free PDF Tools That Run in Your Browser',
+    title: 'Free PDF Tools Online — No Upload Needed | MultiWork',
     description: 'Images to PDF, merge, split, rotate and more. Free, private and instant.',
   },
   other: {

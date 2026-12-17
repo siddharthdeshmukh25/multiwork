@@ -5,7 +5,7 @@ import BannerAd from '@/components/BannerAd';
 import { tools } from '@/lib/tools';
 
 export const metadata: Metadata = {
-  title: 'All PDF Tools — Convert, Merge, Split and Organise PDFs',
+  title: 'All PDF Tools — Free Online PDF Converters',
   description:
     'Every MultiWork tool in one place: images to PDF, merge, split, extract or remove pages, rotate, page numbers, watermarks and PDF to images. Free and processed in your browser.',
   keywords: ['pdf tools', 'free pdf tools online', 'pdf converter tools', 'browser pdf tools'],

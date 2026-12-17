@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import ContactForm from './ContactForm';
 
 export const metadata: Metadata = {
-  title: 'Contact',
+  title: 'Contact MultiWork — Support & Tool Requests',
   description:
     'Report a bug, request a PDF tool or ask a question about how MultiWork handles your files.',
   alternates: { canonical: '/contact' },
