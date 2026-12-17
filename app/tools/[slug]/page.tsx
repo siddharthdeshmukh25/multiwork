@@ -177,6 +177,10 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             <>
               <ToolShowcase tool={tool} />
 
+              <div className="ad-row">
+                <AdSlot slot={`tool-${tool.slug}-mid1`} />
+              </div>
+
               <section style={{ marginTop: 44, maxWidth: 760 }}>
                 <h2 style={{ fontSize: 21 }}>Common questions</h2>
                 <div className="faq" style={{ marginTop: 6 }}>
@@ -205,6 +209,10 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                   ))}
                 </div>
               </section>
+
+              <div className="ad-row">
+                <AdSlot slot={`tool-${tool.slug}-mid2`} />
+              </div>
             </>
           )}
 
@@ -212,9 +220,6 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             <AdSlot slot={`tool-${tool.slug}-bottom`} />
           </div>
 
-          <div className="mobile-sticky-ad">
-            <AdSlot slot={`mobile-sticky-${tool.slug}`} />
-          </div>
         </div>
       </div>
     </>
