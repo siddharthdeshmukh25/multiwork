@@ -46,10 +46,17 @@ export async function generateMetadata({
   const tool = toolBySlug(slug);
   if (!tool) return { title: 'Tool not found' };
 
+  const favicon = {
+    url: `/api/tool-icon/${tool.slug}`,
+    type: 'image/png',
+    sizes: '64x64',
+  };
+
   return {
     title: tool.title,
     description: tool.description,
     alternates: { canonical: `/tools/${tool.slug}` },
+    icons: { icon: [favicon], apple: [{ ...favicon, sizes: '180x180' }] },
     openGraph: {
       type: 'website',
       url: `${SITE_URL}/tools/${tool.slug}`,
