@@ -32,8 +32,8 @@ export const tools: Tool[] = [
       'Drop a few photos, scans or screenshots and get a single tidy PDF. Pick the paper size, orientation and margin, reorder the pages, then download. Everything happens in your browser.',
     title: 'Images to PDF — Convert JPG, PNG & WebP Free',
     description:
-      'Convert JPG, PNG and WebP images to PDF online for free. Reorder pages, choose A4 or Letter, set margins and download a print-ready PDF in seconds. No upload, no watermark.',
-    keywords: ['images to pdf', 'jpg to pdf', 'png to pdf', 'convert images to pdf', 'photo to pdf'],
+      'Convert images to PDF free with no upload. Combine JPG, PNG or WebP photos into one clean, print-ready file in seconds. Set size and margins, download.',
+    keywords: ['images to pdf', 'jpg to pdf', 'png to pdf', 'webp to pdf', 'photo to pdf', 'convert images to pdf online free'],
     icon: 'image',
     kind: 'image',
     accepts: 'image/jpeg,image/png,image/webp',
@@ -44,16 +44,32 @@ export const tools: Tool[] = [
     ],
     faq: [
       {
+        q: 'Is this images to PDF converter free?',
+        a: 'Yes. It is free with no account, no trial and no watermark. There is no daily limit and no paid plan.',
+      },
+      {
         q: 'Are my images uploaded to a server?',
         a: 'No. The images are read and assembled into a PDF inside your browser tab, so nothing is sent to us and nothing is stored afterwards.',
       },
       {
-        q: 'What image formats can I use?',
-        a: 'JPG, PNG and WebP. Anything your browser can open is converted to a full-quality JPEG page first, so the PDF stays compatible with every reader and printer.',
+        q: 'Can I reorder or rotate pages before converting?',
+        a: 'Yes. Drag page cards to change the order, or sort them by name. Use the rotate left, rotate right and delete buttons in the toolbar, or on each card, before you press Finish.',
       },
       {
-        q: 'What is the largest file I can convert?',
-        a: 'There is no fixed limit other than your device memory. Very large photos are scaled to a sensible print resolution automatically to keep the PDF small.',
+        q: 'How many images can I add to one PDF?',
+        a: 'As many as your device memory can handle. There is no fixed limit, and very large photos are scaled to a sensible print resolution automatically to keep the PDF small.',
+      },
+      {
+        q: 'Does it work on mobile phones and tablets?',
+        a: 'Yes. The editor runs in Chrome, Safari, Edge and Firefox on Android, iPhone, iPad and desktop. You can pick images from the camera roll or gallery.',
+      },
+      {
+        q: 'Which image formats can I convert to PDF?',
+        a: 'JPG, PNG and WebP. Every image is turned into a full-quality JPEG page first, so the PDF stays compatible with every reader and printer.',
+      },
+      {
+        q: 'Can I create separate PDFs instead of one file?',
+        a: 'Yes. Turn on “Separate PDFs” to get one PDF per image. The files are packed into a single ZIP download, and a single image gives a plain PDF.',
       },
     ],
     popular: true,

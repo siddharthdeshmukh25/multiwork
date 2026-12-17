@@ -76,7 +76,7 @@ export default function HomePage() {
           </p>
           <div className="hero-actions">
             <Link href="/tools/images-to-pdf" className="btn btn-primary btn-lg">
-              Convert images to PDF
+              Images to PDF converter
             </Link>
             <Link href="/tools" className="btn btn-outline btn-lg">
               Browse all tools

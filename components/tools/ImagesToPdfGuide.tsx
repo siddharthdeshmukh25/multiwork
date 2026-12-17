@@ -1,16 +1,55 @@
 import Link from 'next/link';
+import { toolBySlug } from '@/lib/tools';
 
 /**
- * SEO article + animated explainer for the image-to-PDF tool pages.
+ * SEO article, FAQ and animated explainer for the image-to-PDF tool pages.
  * The animation is pure CSS/SVG so it loads fast and needs no video file.
  */
-export default function ImagesToPdfGuide() {
+const related = [
+  {
+    href: '/tools/jpg-to-pdf',
+    label: 'Convert JPG photos to PDF',
+    text: 'Turn phone photos and scans into a single PDF page by page.',
+  },
+  {
+    href: '/tools/merge-pdf',
+    label: 'Merge PDF files into one document',
+    text: 'Join several PDF files in the order you choose.',
+  },
+  {
+    href: '/tools/split-pdf',
+    label: 'Split a PDF into separate pages',
+    text: 'Cut one PDF into single pages or custom page ranges.',
+  },
+  {
+    href: '/tools/pdf-to-images',
+    label: 'Convert PDF pages to JPG or PNG images',
+    text: 'Export each PDF page as a picture for sharing or reuse.',
+  },
+  {
+    href: '/tools/page-numbers',
+    label: 'Add page numbers to a PDF',
+    text: 'Number the pages of a long document in any corner.',
+  },
+  {
+    href: '/tools/watermark',
+    label: 'Add a text watermark to a PDF',
+    text: 'Stamp a name or label on every page before sharing.',
+  },
+];
+
+export default function ImagesToPdfGuide({ slug = 'images-to-pdf' }: { slug?: string }) {
+  const tool = toolBySlug(slug);
+  const faq = tool?.faq ?? [];
+
   return (
     <div className="imgpdf-guide">
       <section className="guide-video" aria-labelledby="guide-video-title">
         <div className="guide-video-copy">
           <span className="guide-kicker">Animated guide · 15 seconds</span>
-          <h2 id="guide-video-title">See how images become a PDF</h2>
+          <p className="guide-video-title" id="guide-video-title">
+            See how images become a PDF
+          </p>
           <p>
             Add photos, drag them into order, pick the paper size, and press Finish. The
             whole job runs inside your browser — nothing is uploaded.
@@ -22,7 +61,7 @@ export default function ImagesToPdfGuide() {
           </ol>
         </div>
 
-        <div className="guide-stage" role="img" aria-label="Animation: three photos drop into a PDF page, the page size changes, and a finished PDF downloads">
+        <div className="guide-stage" aria-hidden="true">
           <div className="gs-window">
             <div className="gs-bar">
               <span />
@@ -71,45 +110,13 @@ export default function ImagesToPdfGuide() {
       </section>
 
       <article className="guide-article">
-        <header>
-          <span className="guide-kicker">Full guide</span>
-          <h2>How to convert images to PDF (free, private, no upload)</h2>
-          <p className="guide-lead">
-            A PDF keeps photos and scans in one file that opens the same way on every phone,
-            laptop and printer. Our free image to PDF converter turns JPG, PNG and WebP
-            pictures into a single, print-ready PDF in seconds. It works fully in your browser,
-            so your files stay on your device.
-          </p>
-        </header>
-
-        <h3>Why convert photos to a PDF?</h3>
+        <h2>How to convert JPG, PNG and WebP to PDF</h2>
         <p>
-          Photos are great for cameras, but they are awkward for documents. When you email
-          six separate pictures, the receiver has to open them one by one, and the order can
-          get mixed up. A PDF turns those pictures into numbered pages with one file name
-          and one download link. It also fixes the page size, so a form or certificate
-          prints at the same width on every printer.
+          A PDF keeps photos and scans in one file that opens the same way on every phone,
+          laptop and printer. Our free images to PDF converter turns JPG, PNG and WebP
+          pictures into a single, print-ready PDF in seconds. It works fully in your browser,
+          so your files stay on your device.
         </p>
-        <ul>
-          <li>
-            <strong>University and exam forms:</strong> attach marksheets, ID cards and
-            signatures as one PDF instead of loose JPG files.
-          </li>
-          <li>
-            <strong>Office and government work:</strong> scan bills, receipts and KYC
-            documents and send them as one clean file.
-          </li>
-          <li>
-            <strong>Photo albums and portfolios:</strong> collect event photos or design
-            samples into a shareable PDF.
-          </li>
-          <li>
-            <strong>Printing and archiving:</strong> keep old scans in a format that will
-            still open years from now.
-          </li>
-        </ul>
-
-        <h3>Step-by-step: images to PDF in a Canva-style editor</h3>
         <ol>
           <li>
             <strong>Add your images.</strong> Drop JPG, PNG or WebP files into the editor,
@@ -117,20 +124,23 @@ export default function ImagesToPdfGuide() {
             files in from a folder too.
           </li>
           <li>
-            <strong>Set the page order.</strong> Drag cards to move a page, or use the sort
+            <strong>Arrange the pages.</strong> Drag cards to move a page, or use the sort
             menu to arrange pages by name (A–Z or Z–A). Select cards with their checkboxes
             and use the toolbar to rotate left, rotate right or delete.
           </li>
           <li>
-            <strong>Pick paper size and layout.</strong> Choose A4, Letter, Legal or another
-            paper size. Set orientation to Auto so each page follows its photo, or force
-            portrait or landscape. Then pick margins — from no margin up to wide margins —
-            and a quality preset.
+            <strong>Choose page size and orientation.</strong> Pick A4, Letter, Legal or
+            another paper size. Set orientation to Auto so each page follows its photo, or
+            force portrait or landscape.
           </li>
           <li>
-            <strong>Decide between one PDF or separate PDFs.</strong> Keep “Separate PDFs”
-            off to combine everything into one document. Turn it on to get one PDF per image,
-            packed in a ZIP file.
+            <strong>Set margins and quality.</strong> Pick a margin from no margin up to wide
+            margins, and choose a quality preset. Balanced is a good default for most files.
+          </li>
+          <li>
+            <strong>Choose one PDF or separate PDFs.</strong> Keep “Separate PDFs” off to
+            combine everything into one document. Turn it on to get one PDF per image, packed
+            in a ZIP file.
           </li>
           <li>
             <strong>Press Finish.</strong> The PDF is built in your browser and downloads
@@ -139,58 +149,85 @@ export default function ImagesToPdfGuide() {
           </li>
         </ol>
 
-        <h3>Image to PDF settings that matter</h3>
+        <h2>Why use this images to PDF converter</h2>
+        <ul>
+          <li>
+            <strong>Free, with no account.</strong> There is no sign-up, no trial and no daily
+            limit. Open the page and convert.
+          </li>
+          <li>
+            <strong>No upload.</strong> Every step runs inside your browser tab. No file is
+            sent to a server, so there is no upload time and no server size limit.
+          </li>
+          <li>
+            <strong>Private by design.</strong> No copy of your documents is stored anywhere
+            else. That matters for ID cards, bank statements and medical papers.
+          </li>
+          <li>
+            <strong>No watermark.</strong> The PDF is clean and ready to print or submit.
+          </li>
+          <li>
+            <strong>Works in your browser.</strong> It runs on Android, iPhone and desktop in
+            Chrome, Safari, Edge and Firefox. Nothing to install.
+          </li>
+          <li>
+            <strong>Sharp pages.</strong> Each image is embedded at up to 2400 px on the long
+            edge, which is sharp enough for A4 printing while keeping the file size
+            reasonable.
+          </li>
+        </ul>
+
+        <h2>Page size, margins and orientation options</h2>
         <p>
           <strong>Paper size:</strong> A4 is the standard in India, Europe and most of Asia.
           Letter is common in the United States. If you will print on a home printer, pick
-          the paper already loaded in the tray — the tool scales each photo to fit without
-          cutting edges.
+          the paper already loaded in the tray. The tool scales each photo to fit the page
+          without cutting its edges.
         </p>
         <p>
-          <strong>Orientation:</strong> Auto keeps wide photos wide and tall scans tall,
-          which avoids white bands at the side. Use Portrait for forms and resume-style
-          documents; use Landscape for slides and group photos.
+          <strong>Orientation:</strong> Auto keeps wide photos wide and tall scans tall, which
+          avoids white bands at the side. Use Portrait for forms and resume-style documents,
+          and Landscape for slides and group photos.
         </p>
         <p>
           <strong>Margin:</strong> A small margin keeps text and borders safe when a printer
           trims the page. No margin gives a full-bleed look for photo albums.
         </p>
         <p>
-          <strong>Quality:</strong> The Balanced preset is best for most files. Higher
-          quality keeps more detail for small print, at the cost of a larger file.
+          <strong>Quality:</strong> Higher quality keeps more detail for small print, at the
+          cost of a larger file. For quick sharing, the lower setting is enough.
         </p>
 
-        <h3>Tips to get a clean, small PDF</h3>
-        <ul>
-          <li>Rename images with numbers before uploading (01, 02, 03) and sort by name.</li>
-          <li>Scan documents straight and in good light — a dark, tilted scan makes bigger files.</li>
-          <li>Crop screenshots before you add them so each page stays readable.</li>
-          <li>Need the reverse? Use <Link href="/tools/pdf-to-images">PDF to Images</Link> to turn PDF pages back into JPG or PNG.</li>
-          <li>Combining with an existing report? Use <Link href="/tools/merge-pdf">Merge PDF</Link> to join the new PDF with other files.</li>
-          <li>Want page numbers on a long document? Try <Link href="/tools/page-numbers">Add Page Numbers</Link>.</li>
-        </ul>
+        <section className="guide-faq" aria-labelledby="images-pdf-faq">
+          <h2 id="images-pdf-faq">Images to PDF FAQ</h2>
+          <div className="faq" style={{ marginTop: 6 }}>
+            {faq.map((item) => (
+              <details key={item.q}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
 
-        <h3>Privacy and quality: what happens on your device</h3>
-        <p>
-          Every step — reading the image, rotating it, laying out the page and writing the
-          PDF — happens inside your browser tab. No file is sent to a server, so there is no
-          upload time, no size limit from a server, and no copy of your documents left
-          behind. That matters for ID cards, bank statements and medical papers. There is
-          no account, no watermark and no daily limit. Each image is embedded at up to
-          2400 px on the long edge, which is sharp enough for A4 printing while keeping
-          file size reasonable.
-        </p>
-
-        <h3>Frequently searched questions</h3>
-        <p>
-          <strong>Is this image to PDF converter free?</strong> Yes, it is free with no
-          sign-up and no watermark. <strong>Can I convert more than one image at a time?</strong>{' '}
-          Yes, add as many as you like and they become pages in one PDF.{' '}
-          <strong>Does it work on mobile?</strong> Yes, it runs in Chrome, Safari, Edge and
-          Firefox on Android, iPhone and desktop. <strong>Which formats are supported?</strong>{' '}
-          JPG, JPEG, PNG and WebP. <strong>Can I change a page after adding it?</strong> Yes,
-          rotate or delete any page from its card or the top toolbar before you press Finish.
-        </p>
+        <section aria-labelledby="related-tools">
+          <h2 id="related-tools">Related tools</h2>
+          <p>
+            Need a different job done? These free tools run in the same private, in-browser
+            way, and none of them uploads your files.
+          </p>
+          <ul className="guide-related">
+            {related.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href}>{item.label}</Link> — {item.text}
+              </li>
+            ))}
+          </ul>
+          <p>
+            Or <Link href="/tools">browse all free PDF tools</Link> to see everything
+            MultiWork offers.
+          </p>
+        </section>
       </article>
     </div>
   );

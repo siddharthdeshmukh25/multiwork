@@ -2020,3 +2020,20 @@ select:disabled {
     padding: 18px;
   }
 }
+
+.guide-video-title {
+  margin-top: 6px;
+  font-size: 23px;
+  font-weight: 640;
+  letter-spacing: -0.021em;
+  line-height: 1.18;
+  color: var(--ink);
+}
+
+.guide-related li {
+  margin-top: 9px;
+}
+
+.guide-faq {
+  margin-top: 4px;
+}

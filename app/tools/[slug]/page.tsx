@@ -49,7 +49,6 @@ export async function generateMetadata({
   return {
     title: tool.title,
     description: tool.description,
-    keywords: tool.keywords,
     alternates: { canonical: `/tools/${tool.slug}` },
     openGraph: {
       type: 'website',
@@ -73,6 +72,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   if (!tool || !Component) notFound();
 
   const related = relatedTools(tool.slug);
+  const isImageGuide = slug === 'images-to-pdf' || slug === 'jpg-to-pdf';
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -90,13 +90,16 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         ],
       },
       {
-        '@type': 'SoftwareApplication',
+        '@type': 'WebApplication',
         name: `${tool.name} — ${SITE_NAME}`,
         url: `${SITE_URL}/tools/${tool.slug}`,
         applicationCategory: 'UtilitiesApplication',
         operatingSystem: 'Any',
         description: tool.description,
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        offers: [
+          { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+          { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        ],
         featureList: tool.keywords,
       },
       {
@@ -161,48 +164,52 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           <AdSense slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT || ''} />
           </div>
 
-          <section style={{ marginTop: 44, maxWidth: 760 }}>
-            <h2 style={{ fontSize: 21 }}>How to use it</h2>
-            <div className="steps" style={{ marginTop: 18 }}>
-              {tool.steps.map((step, index) => (
-                <div className="step" key={step}>
-                  <span className="num">{String(index + 1).padStart(2, '0')}</span>
-                  <p style={{ marginTop: 8, fontSize: 14.4 }}>{step}</p>
+          {isImageGuide ? (
+            <ImagesToPdfGuide slug={slug} />
+          ) : (
+            <>
+              <section style={{ marginTop: 44, maxWidth: 760 }}>
+                <h2 style={{ fontSize: 21 }}>How to use it</h2>
+                <div className="steps" style={{ marginTop: 18 }}>
+                  {tool.steps.map((step, index) => (
+                    <div className="step" key={step}>
+                      <span className="num">{String(index + 1).padStart(2, '0')}</span>
+                      <p style={{ marginTop: 8, fontSize: 14.4 }}>{step}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </section>
+              </section>
 
-          {(slug === 'images-to-pdf' || slug === 'jpg-to-pdf') && <ImagesToPdfGuide />}
+              <section style={{ marginTop: 44, maxWidth: 760 }}>
+                <h2 style={{ fontSize: 21 }}>Common questions</h2>
+                <div className="faq" style={{ marginTop: 6 }}>
+                  {tool.faq.map((item) => (
+                    <details key={item.q}>
+                      <summary>{item.q}</summary>
+                      <p>{item.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
 
-          <section style={{ marginTop: 44, maxWidth: 760 }}>
-            <h2 style={{ fontSize: 21 }}>Common questions</h2>
-            <div className="faq" style={{ marginTop: 6 }}>
-              {tool.faq.map((item) => (
-                <details key={item.q}>
-                  <summary>{item.q}</summary>
-                  <p>{item.a}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-
-          <section style={{ marginTop: 46 }}>
-            <div className="section-head">
-              <div>
-                <h2 style={{ fontSize: 21 }}>Other tools</h2>
-                <p>Most people need more than one of these.</p>
-              </div>
-              <Link href="/tools" className="btn btn-outline">
-                All tools
-              </Link>
-            </div>
-            <div className="tool-grid">
-              {related.map((item) => (
-                <ToolCard tool={item} key={item.slug} />
-              ))}
-            </div>
-          </section>
+              <section style={{ marginTop: 46 }}>
+                <div className="section-head">
+                  <div>
+                    <h2 style={{ fontSize: 21 }}>Other tools</h2>
+                    <p>Most people need more than one of these.</p>
+                  </div>
+                  <Link href="/tools" className="btn btn-outline">
+                    All tools
+                  </Link>
+                </div>
+                <div className="tool-grid">
+                  {related.map((item) => (
+                    <ToolCard tool={item} key={item.slug} />
+                  ))}
+                </div>
+              </section>
+            </>
+          )}
         </div>
       </div>
     </>

@@ -18,16 +18,6 @@ export const metadata: Metadata = {
   },
   description:
     'Free online PDF tools: convert images to PDF, merge, split, rotate, extract pages, add page numbers or watermarks, and export PDF pages as images. Everything runs in your browser.',
-  keywords: [
-    'pdf tools',
-    'image to pdf',
-    'jpg to pdf',
-    'merge pdf',
-    'split pdf',
-    'rotate pdf',
-    'free pdf converter',
-    'pdf editor online',
-  ],
   applicationName: 'MultiWork',
   authors: [{ name: 'MultiWork' }],
   manifest: '/manifest.webmanifest',

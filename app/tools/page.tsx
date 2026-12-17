@@ -8,7 +8,6 @@ export const metadata: Metadata = {
   title: 'All PDF Tools — Free Online PDF Converters',
   description:
     'Every MultiWork tool in one place: images to PDF, merge, split, extract or remove pages, rotate, page numbers, watermarks and PDF to images. Free and processed in your browser.',
-  keywords: ['pdf tools', 'free pdf tools online', 'pdf converter tools', 'browser pdf tools'],
   alternates: { canonical: '/tools' },
 };
 
@@ -38,7 +37,11 @@ export default function ToolsIndexPage() {
         <div className="section-head">
           <div>
             <h2>Images and photos</h2>
-            <p>Turn pictures into documents, or documents into pictures.</p>
+            <p>
+              Turn pictures into documents, or documents into pictures. Use the{' '}
+              <Link href="/tools/images-to-pdf">Images to PDF converter</Link> to combine
+              JPG, PNG or WebP photos into one file.
+            </p>
           </div>
         </div>
         <div className="tool-grid">
