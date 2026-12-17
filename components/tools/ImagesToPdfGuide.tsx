@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { toolBySlug } from '@/lib/tools';
+import ImagesToPdfDemo from './ImagesToPdfDemo';
 
 /**
  * SEO article, FAQ and animated explainer for the image-to-PDF tool pages.
@@ -44,9 +45,9 @@ export default function ImagesToPdfGuide({ slug = 'images-to-pdf' }: { slug?: st
 
   return (
     <div className="imgpdf-guide">
-      <section className="guide-video" aria-labelledby="guide-video-title">
+      <section className="guide-video guide-video-demo" aria-labelledby="guide-video-title">
         <div className="guide-video-copy">
-          <span className="guide-kicker">Animated guide · 15 seconds</span>
+          <span className="guide-kicker">Animated demo · 12 seconds</span>
           <p className="guide-video-title" id="guide-video-title">
             See how images become a PDF
           </p>
@@ -62,50 +63,7 @@ export default function ImagesToPdfGuide({ slug = 'images-to-pdf' }: { slug?: st
         </div>
 
         <div className="guide-stage" aria-hidden="true">
-          <div className="gs-window">
-            <div className="gs-bar">
-              <span />
-              <span />
-              <span />
-              <em>images → pdf</em>
-            </div>
-            <div className="gs-body">
-              <div className="gs-photo gs-photo-1">
-                <svg viewBox="0 0 64 48" aria-hidden="true">
-                  <rect width="64" height="48" rx="4" fill="#c7d2fe" />
-                  <circle cx="46" cy="14" r="6" fill="#fde68a" />
-                  <path d="M4 44 L24 18 L38 36 L46 28 L60 44 Z" fill="#4338ca" opacity=".75" />
-                </svg>
-              </div>
-              <div className="gs-photo gs-photo-2">
-                <svg viewBox="0 0 64 48" aria-hidden="true">
-                  <rect width="64" height="48" rx="4" fill="#fde68a" />
-                  <circle cx="18" cy="15" r="6" fill="#fff7ed" />
-                  <path d="M4 44 L22 24 L36 38 L48 26 L60 44 Z" fill="#b45309" opacity=".7" />
-                </svg>
-              </div>
-              <div className="gs-photo gs-photo-3">
-                <svg viewBox="0 0 64 48" aria-hidden="true">
-                  <rect width="64" height="48" rx="4" fill="#bbf7d0" />
-                  <circle cx="42" cy="16" r="6" fill="#fef9c3" />
-                  <path d="M4 44 L20 20 L34 40 L44 30 L60 44 Z" fill="#15803d" opacity=".7" />
-                </svg>
-              </div>
-
-              <div className="gs-page">
-                <div className="gs-page-sheet">
-                  <b className="gs-line gs-line-1" />
-                  <b className="gs-line gs-line-2" />
-                  <b className="gs-line gs-line-3" />
-                </div>
-                <span className="gs-size">A4</span>
-                <span className="gs-check">✓</span>
-              </div>
-            </div>
-            <div className="gs-progress">
-              <i />
-            </div>
-          </div>
+          <ImagesToPdfDemo />
         </div>
       </section>
 
