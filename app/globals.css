@@ -2267,11 +2267,11 @@ select:disabled {
   }
 }
 
-/* --------------------------------------------------- 320x50 banner slot */
+/* --------------------------------------------------- responsive banner slot */
 
 .ad-slot.ad-slot-banner {
-  max-width: 320px;
-  min-height: 50px;
+  max-width: 728px;
+  min-height: 90px;
   padding-top: 18px;
   border: 0;
   background: transparent;
@@ -2285,10 +2285,33 @@ select:disabled {
 }
 
 .ad-slot-banner .ad-body {
-  width: 320px;
-  min-height: 50px;
   align-items: flex-start;
   overflow: hidden;
+}
+
+.ad-slot-banner .ad-body.ad-desktop {
+  width: 728px;
+  min-height: 90px;
+  display: block;
+}
+
+.ad-slot-banner .ad-body.ad-mobile {
+  width: 320px;
+  min-height: 50px;
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .ad-slot.ad-slot-banner {
+    max-width: 320px;
+    min-height: 50px;
+  }
+  .ad-slot-banner .ad-body.ad-desktop {
+    display: none;
+  }
+  .ad-slot-banner .ad-body.ad-mobile {
+    display: block;
+  }
 }
 
 /* Ad placed right below the conversion result */

@@ -123,12 +123,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section ad-section">
-        <div className="wrap">
-          <AdSlot slot="home" />
-        </div>
-      </section>
-
       <section className="section">
         <div className="wrap">
           <div className="section-head">
