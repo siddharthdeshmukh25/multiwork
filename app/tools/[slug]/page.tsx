@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import Icon from '@/components/Icon';
 import ToolCard from '@/components/ToolCard';
 import AdSlot from '@/components/AdSlot';
+import ToolAdLayout from '@/components/ToolAdLayout';
 import { SITE_NAME, SITE_URL, relatedTools, toolBySlug, tools } from '@/lib/tools';
 
 import ImagesToPdf from '@/components/tools/ImagesToPdf';
@@ -134,6 +135,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
+      <ToolAdLayout slug={tool.slug}>
       <div className="wrap">
         <nav className="crumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
@@ -167,8 +169,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             Processed on your device. No upload, no account, no watermark.
           </p>
 
-          <div className="ad-row">
-            <AdSlot slot={`tool-${tool.slug}`} />
+          <div className="ad-row ad-row-hero">
+            <AdSlot slot={`tool-${tool.slug}`} variant="hero" />
           </div>
 
           {isImageGuide ? (
@@ -222,6 +224,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
         </div>
       </div>
+      </ToolAdLayout>
     </>
   );
 }

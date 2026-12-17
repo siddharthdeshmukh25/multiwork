@@ -934,7 +934,7 @@
     font-size: 14px;
   }
   .studio-result-ad {
-    margin-top: 12px;
+    margin-top: 32px;
     padding: 0 4px;
   }
   .result-panel {
@@ -984,7 +984,7 @@
 
 @media (max-width: 860px) {
   .result-preview {
-    display: none;
+    display: flex;
   }
 }
 /* ============================================= ads: collapse empty slots */

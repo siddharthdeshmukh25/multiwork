@@ -2267,16 +2267,15 @@ select:disabled {
   }
 }
 
-/* --------------------------------------------------- responsive banner slot */
+/* --------------------------------------------------- responsive ad variants */
 
 .ad-slot.ad-slot-banner {
-  max-width: 728px;
-  min-height: 90px;
   padding-top: 18px;
   border: 0;
   background: transparent;
   overflow: visible;
   align-items: flex-start;
+  margin: 0 auto;
 }
 
 .ad-slot-banner .ad-label {
@@ -2289,61 +2288,192 @@ select:disabled {
   overflow: hidden;
 }
 
-.ad-slot-banner .ad-body.ad-desktop {
+/* leaderboard: 728x90 desktop / 320x50 mobile */
+.ad-slot--leaderboard {
+  max-width: 728px;
+  min-height: 90px;
+}
+.ad-slot--leaderboard .ad-body.ad-desktop {
   width: 728px;
   min-height: 90px;
   display: block;
 }
-
-.ad-slot-banner .ad-body.ad-mobile {
+.ad-slot--leaderboard .ad-body.ad-mobile {
   width: 320px;
   min-height: 50px;
   display: none;
 }
 
+/* hero (below dropzone): 728x90 desktop / 300x250 mobile */
+.ad-slot--hero {
+  max-width: 728px;
+  min-height: 90px;
+}
+.ad-slot--hero .ad-body.ad-desktop {
+  width: 728px;
+  min-height: 90px;
+  display: block;
+}
+.ad-slot--hero .ad-body.ad-mobile {
+  width: 300px;
+  min-height: 250px;
+  display: none;
+}
+
+/* single-size slots */
+.ad-slot--rectangle {
+  max-width: 300px;
+  min-height: 250px;
+}
+.ad-slot--rectangle .ad-body {
+  width: 300px;
+  min-height: 250px;
+  display: block;
+}
+.ad-slot--rail {
+  max-width: 160px;
+  min-height: 600px;
+}
+.ad-slot--rail .ad-body {
+  width: 160px;
+  min-height: 600px;
+  display: block;
+}
+.ad-slot--anchor {
+  max-width: 320px;
+  min-height: 50px;
+}
+.ad-slot--anchor .ad-body {
+  width: 320px;
+  min-height: 50px;
+  display: block;
+}
+
 @media (max-width: 640px) {
-  .ad-slot.ad-slot-banner {
+  .ad-slot--leaderboard {
     max-width: 320px;
     min-height: 50px;
   }
-  .ad-slot-banner .ad-body.ad-desktop {
+  .ad-slot--leaderboard .ad-body.ad-desktop {
     display: none;
   }
-  .ad-slot-banner .ad-body.ad-mobile {
+  .ad-slot--leaderboard .ad-body.ad-mobile {
+    display: block;
+  }
+  .ad-slot--hero {
+    max-width: 300px;
+    min-height: 250px;
+  }
+  .ad-slot--hero .ad-body.ad-desktop {
+    display: none;
+  }
+  .ad-slot--hero .ad-body.ad-mobile {
     display: block;
   }
 }
 
-/* Ad placed right below the conversion result */
+/* spacing helpers: keep safe margins around CTAs */
+.ad-row-hero {
+  margin-top: 28px;
+  margin-bottom: 8px;
+}
+.ad-row-guide {
+  margin-top: 36px;
+  margin-bottom: 8px;
+}
+.editor-ad-row {
+  margin-top: 32px;
+  padding: 0 16px 32px;
+}
+
+/* Ad placed right below the conversion result (safe 32px gap) */
 .studio-result-ad {
-  margin-top: 18px;
+  margin-top: 32px;
   display: flex;
   justify-content: center;
 }
 
-/* Mobile-only sticky banner that slides up from the bottom */
-.mobile-sticky-ad {
+/* Desktop sticky side rails (wide screens only) */
+.ad-rail {
   display: none;
 }
-@media (max-width: 640px) {
-  .mobile-sticky-ad {
+
+@media (min-width: 1400px) {
+  .ad-rail {
     display: block;
     position: fixed;
-    bottom: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 66;
+    width: 160px;
+  }
+  .ad-rail-left {
+    left: 12px;
+  }
+  .ad-rail-right {
+    right: 12px;
+  }
+  .ad-rail .ad-slot {
+    margin: 0;
+  }
+  /* keep editor content clear of the rails */
+  .editor-scroll {
+    padding-left: 176px;
+    padding-right: 176px;
+  }
+}
+
+/* Mobile sticky bottom anchor (below 768px) */
+.ad-anchor {
+  display: none;
+}
+
+@keyframes slideUpAd {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .ad-anchor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
     left: 0;
     right: 0;
-    z-index: 60;
+    bottom: 0;
+    z-index: 62;
     background: #ffffff;
     border-top: 1px solid #e5e7eb;
-    padding: 6px;
+    padding: 6px 28px;
     animation: slideUpAd 0.4s ease-out;
   }
-  @keyframes slideUpAd {
-    from {
-      transform: translateY(100%);
-    }
-    to {
-      transform: translateY(0);
-    }
+  .ad-anchor.is-closed {
+    display: none;
+  }
+  .ad-anchor .ad-slot {
+    margin: 0;
+  }
+  .ad-anchor-close {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(17, 24, 39, 0.08);
+    color: #374151;
+    cursor: pointer;
+  }
+  /* keep footer links clear of the anchor */
+  .site-footer {
+    padding-bottom: 84px;
   }
 }

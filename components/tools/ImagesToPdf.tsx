@@ -512,7 +512,7 @@ export default function ImagesToPdf({
                     resetLabel="Start over"
                   />
                   <div className="studio-result-ad">
-                    <AdSlot slot="images-to-pdf-result" />
+                    <AdSlot slot="images-to-pdf-result" variant="hero" />
                   </div>
                 </div>
               ) : (
@@ -939,6 +939,11 @@ export default function ImagesToPdf({
               </button>
 
             </aside>
+                </div>
+              )}
+              {!result && (
+                <div className="ad-row editor-ad-row">
+                  <AdSlot slot="images-to-pdf-editor" />
                 </div>
               )}
             </div>

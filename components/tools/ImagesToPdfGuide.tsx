@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AdSlot from '@/components/AdSlot';
 import { toolBySlug } from '@/lib/tools';
 import ImagesToPdfDemo from './ImagesToPdfDemo';
 
@@ -175,6 +176,10 @@ export default function ImagesToPdfGuide({ slug = 'images-to-pdf' }: { slug?: st
           </ol>
         </article>
 
+        <div className="ad-row ad-row-guide">
+          <AdSlot slot={`guide-${slug}-a`} />
+        </div>
+
         <section className="guide-block" aria-labelledby="guide-why-title">
           <h2 id="guide-why-title">Why use this converter</h2>
           <div className="why-grid">
@@ -198,6 +203,10 @@ export default function ImagesToPdfGuide({ slug = 'images-to-pdf' }: { slug?: st
             ))}
           </div>
         </section>
+
+        <div className="ad-row ad-row-guide">
+          <AdSlot slot={`guide-${slug}-b`} />
+        </div>
 
         <section className="guide-block" aria-labelledby="images-pdf-faq">
           <h2 id="images-pdf-faq">Images to PDF FAQ</h2>
