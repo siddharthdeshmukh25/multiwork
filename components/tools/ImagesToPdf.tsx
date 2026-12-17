@@ -6,7 +6,6 @@ import { Dropzone, Notice, ProcessingModal, ResultPanel } from '@/components/Too
 import {
   PAGE_SIZES,
   baseName,
-  nextFrame,
   renderImage,
   type PageSizeKey,
 } from '@/lib/pdf';
@@ -16,6 +15,11 @@ type SizeOption = PageSizeKey | 'fit';
 type SortKey = 'manual' | 'name-asc' | 'name-desc';
 
 const STEPS = ['Reading your images', 'Sizing the pages', 'Building the PDF', 'Finishing up'];
+const MIN_PROCESS_MS = 3600;
+
+function sleep(ms: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
 
 export default function ImagesToPdf({
   accept = 'image/jpeg,image/png,image/webp',
@@ -43,6 +47,15 @@ export default function ImagesToPdf({
   const inputRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<string | null>(null);
   const selectAllRef = useRef<HTMLInputElement>(null);
+  const studioRef = useRef<HTMLDivElement>(null);
+  const prevCount = useRef(0);
+
+  useEffect(() => {
+    if (prevCount.current === 0 && items.length > 0) {
+      studioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    prevCount.current = items.length;
+  }, [items.length]);
 
   const ordered = useMemo(() => {
     if (sort === 'manual') return items;
@@ -230,15 +243,32 @@ export default function ImagesToPdf({
     }
   }
 
+  async function calmProgress(startedAt: number) {
+    let shown = 8;
+    while (Date.now() - startedAt < MIN_PROCESS_MS) {
+      const ratio = Math.min(1, (Date.now() - startedAt) / MIN_PROCESS_MS);
+      const target = Math.min(96, Math.round(8 + ratio * 88));
+      if (target > shown) {
+        shown = target;
+        setProgress(shown);
+      }
+      await sleep(70);
+    }
+    setProgress(100);
+    await sleep(420);
+  }
+
   async function convert() {
     if (ordered.length === 0 || busy) return;
     setBusy(true);
     setError('');
     setResult(null);
-    setProgress(3);
+    setProgress(8);
+    const startedAt = Date.now();
 
     const list = targetItems;
     const maxSide = quality === 'small' ? 1500 : quality === 'high' ? 2400 : 3200;
+    let produced: { blob: Blob; name: string; detail: string } | null = null;
 
     try {
       const { PDFDocument } = await import('pdf-lib');
@@ -246,8 +276,7 @@ export default function ImagesToPdf({
       if (separate && list.length > 1) {
         const entries: Record<string, Uint8Array> = {};
         const used = new Set<string>();
-        for (let index = 0; index < list.length; index += 1) {
-          const item = list[index];
+        for (const item of list) {
           const doc = await PDFDocument.create();
           await buildPdf(doc, [item], maxSide);
           let fileName = `${baseName(item.file.name)}.pdf`;
@@ -257,36 +286,32 @@ export default function ImagesToPdf({
           }
           used.add(fileName);
           entries[fileName] = await doc.save();
-          setProgress(6 + Math.round(((index + 1) / list.length) * 82));
-          await nextFrame();
         }
-        setProgress(94);
         const { zipSync } = await import('fflate');
         const zipped = zipSync(entries, { level: 6 });
-        setProgress(100);
-        setResult({
+        produced = {
           blob: new Blob([new Uint8Array(zipped)], { type: 'application/zip' }),
           name: `${baseName(list[0].file.name)}-pdfs.zip`,
           detail: `${list.length} separate PDFs`,
-        });
-        return;
+        };
+      } else {
+        const doc = await PDFDocument.create();
+        await buildPdf(doc, list, maxSide);
+        const bytes = await doc.save();
+        const total = list.length;
+        const name =
+          total === 1
+            ? `${baseName(list[0].file.name)}.pdf`
+            : `${baseName(list[0].file.name)}-and-${total - 1}-more.pdf`;
+        produced = {
+          blob: new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }),
+          name,
+          detail: `${total} page${total === 1 ? '' : 's'}`,
+        };
       }
 
-      const doc = await PDFDocument.create();
-      await buildPdf(doc, list, maxSide);
-      setProgress(94);
-      const bytes = await doc.save();
-      const total = list.length;
-      const name =
-        total === 1
-          ? `${baseName(list[0].file.name)}.pdf`
-          : `${baseName(list[0].file.name)}-and-${total - 1}-more.pdf`;
-      setProgress(100);
-      setResult({
-        blob: new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }),
-        name,
-        detail: `${total} page${total === 1 ? '' : 's'}`,
-      });
+      await calmProgress(startedAt);
+      setResult(produced);
     } catch (thrown) {
       setError(thrown instanceof Error ? thrown.message : 'Something went wrong while creating the PDF.');
     } finally {
@@ -337,7 +362,7 @@ export default function ImagesToPdf({
         }}
       />
 
-      <div className="studio">
+      <div className="studio" ref={studioRef}>
         {result ? (
           <div className="studio-done">
             <ResultPanel
@@ -347,6 +372,84 @@ export default function ImagesToPdf({
               onReset={reset}
               resetLabel="Start over"
             />
+          </div>
+        ) : items.length === 0 ? (
+          <div className="select-screen">
+            <div
+              className={`select-box${dragging ? ' is-over' : ''}`}
+              role="button"
+              tabIndex={0}
+              aria-label="Choose images to convert to PDF"
+              onClick={() => inputRef.current?.click()}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  inputRef.current?.click();
+                }
+              }}
+              onDragOver={(event) => {
+                event.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false);
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragging(false);
+                if (event.dataTransfer.files?.length) addFiles(Array.from(event.dataTransfer.files));
+              }}
+            >
+              <span className="select-art" aria-hidden="true">
+                <svg width="176" height="128" viewBox="0 0 176 128" fill="none">
+                  <path
+                    d="M52 40c8-22 36-29 56-19"
+                    stroke="#cbd5e1"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeDasharray="5 7"
+                  />
+                  <g transform="rotate(-7 66 74)">
+                    <rect x="34" y="34" width="64" height="82" rx="10" fill="#fff" stroke="#e5e7eb" strokeWidth="1.5" />
+                    <rect x="43" y="43" width="26" height="12" rx="4" fill="#e5e7eb" />
+                    <text x="56" y="52" textAnchor="middle" fontSize="7" fontWeight="700" fill="#4b5563">JPG</text>
+                    <rect x="43" y="63" width="46" height="30" rx="5" fill="#f3f4f6" />
+                    <path d="M50 86l11-12 8 8 5-6 9 10" stroke="#9ca3af" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    <circle cx="80" cy="71" r="3" fill="#d1d5db" />
+                    <rect x="43" y="100" width="34" height="5" rx="2.5" fill="#eef0f3" />
+                  </g>
+                  <g transform="rotate(6 112 70)">
+                    <rect x="82" y="30" width="64" height="82" rx="10" fill="#fff" stroke="#e5e7eb" strokeWidth="1.5" />
+                    <rect x="91" y="39" width="27" height="12" rx="4" fill="#fee2e2" />
+                    <text x="104.5" y="48" textAnchor="middle" fontSize="7" fontWeight="700" fill="#b91c1c">PDF</text>
+                    <rect x="91" y="59" width="46" height="30" rx="5" fill="#f3f4f6" />
+                    <path d="M98 82l11-12 8 8 5-6 9 10" stroke="#9ca3af" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    <circle cx="128" cy="67" r="3" fill="#d1d5db" />
+                    <rect x="91" y="96" width="34" height="5" rx="2.5" fill="#eef0f3" />
+                    <circle cx="136" cy="102" r="9" fill="#16a34a" />
+                    <path d="M132 102l3 3 5-6" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </g>
+                </svg>
+              </span>
+              <button
+                type="button"
+                className="select-btn"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  inputRef.current?.click();
+                }}
+              >
+                <Icon name="upload" size={18} />
+                Choose Files
+              </button>
+              <p className="select-drop">Or drag and drop files here</p>
+            </div>
+            {error && <Notice>{error}</Notice>}
+            <div className="studio-tips">
+              <span>JPG · PNG · WebP</span>
+              <span>Unlimited images</span>
+              <span>100% on your device</span>
+            </div>
           </div>
         ) : (
           <div className="studio-body">
