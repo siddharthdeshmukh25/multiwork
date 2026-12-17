@@ -11,6 +11,7 @@ export type IconName =
   | 'number'
   | 'watermark'
   | 'pdf-images'
+  | 'label'
   | 'arrow'
   | 'check'
   | 'upload'
@@ -87,6 +88,13 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M14 4v6h6" />
       <rect x="8" y="13" width="4" height="4" rx="1" />
       <circle cx="15.5" cy="15" r="1.2" />
+    </>
+  ),
+  label: (
+    <>
+      <path d="M3 12.5V5a2 2 0 0 1 2-2h7.5L21 11.5 12.5 20 3 12.5Z" />
+      <circle cx="8" cy="8" r="1.4" />
+      <path d="M11 13h4M11 16h2" />
     </>
   ),
   arrow: (

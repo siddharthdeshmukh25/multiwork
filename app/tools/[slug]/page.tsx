@@ -18,6 +18,7 @@ import RotatePdf from '@/components/tools/RotatePdf';
 import PageNumbers from '@/components/tools/PageNumbers';
 import Watermark from '@/components/tools/Watermark';
 import PdfToImages from '@/components/tools/PdfToImages';
+import LabelSheet from '@/components/tools/LabelSheet';
 import ImagesToPdfGuide from '@/components/tools/ImagesToPdfGuide';
 import ToolShowcase from '@/components/ToolShowcase';
 
@@ -32,6 +33,9 @@ const components: Record<string, ComponentType> = {
   'page-numbers': PageNumbers,
   watermark: Watermark,
   'pdf-to-images': PdfToImages,
+  'meesho-label-pdf': () => <LabelSheet marketplace="meesho" />,
+  'amazon-label-pdf': () => <LabelSheet marketplace="amazon" />,
+  'flipkart-label-pdf': () => <LabelSheet marketplace="flipkart" />,
 };
 
 export function generateStaticParams() {

@@ -356,6 +356,99 @@ export const tools: Tool[] = [
     ],
     popular: true,
   },
+  {
+    slug: 'meesho-label-pdf',
+    name: 'Meesho Label Sheet',
+    navLabel: 'Meesho Labels',
+    short: 'Arrange Meesho shipping labels 4 per A4 page for easy printing.',
+    heading: 'Print Meesho labels 4 per page',
+    intro:
+      'Upload your Meesho label PDF and get a clean A4 sheet with four labels per page, ready to print and cut.',
+    title: 'Meesho Label PDF — 4 Labels Per Page Free',
+    description:
+      'Arrange Meesho shipping labels 4 per A4 page for easy printing. Free, private and done in your browser — no uploads, no watermarks. No sign-up.',
+    keywords: ['meesho label pdf', 'meesho shipping label 4 per page', 'meesho label print sheet', 'meesho label pdf 4 per page', 'print meesho labels a4', 'meesho label sheet maker', 'meesho label pdf free', 'meesho shipping label print', 'meesho label 4 per page', 'meesho label pdf no upload', 'meesho label sheet online', 'meesho label print free', 'meesho label pdf private', 'meesho label pdf browser', 'meesho label pdf no watermark'],
+    icon: 'label',
+    kind: 'pdf',
+    accepts: 'application/pdf',
+    steps: [
+      'Choose the Meesho label PDF you downloaded.',
+      'Click Make 4-per-page PDF to arrange the labels.',
+      'Download the A4 sheet and print it.',
+    ],
+    faq: [
+      {
+        q: 'How many Meesho labels fit on one page?',
+        a: 'Four labels fit on each A4 page in a 2x2 grid, with small gaps so you can cut them easily.',
+      },
+      {
+        q: 'Are my labels uploaded?',
+        a: 'No. The PDF is opened and arranged inside your browser, so nothing is sent to a server.',
+      },
+    ],
+  },
+  {
+    slug: 'amazon-label-pdf',
+    name: 'Amazon Label Sheet',
+    navLabel: 'Amazon Labels',
+    short: 'Arrange Amazon shipping labels 4 per A4 page for easy printing.',
+    heading: 'Print Amazon labels 4 per page',
+    intro:
+      'Upload your Amazon label PDF and get a clean A4 sheet with four labels per page, ready to print and cut.',
+    title: 'Amazon Label PDF — 4 Labels Per Page Free',
+    description:
+      'Arrange Amazon shipping labels 4 per A4 page for easy printing. Free, private and done in your browser — no uploads, no watermarks. No sign-up.',
+    keywords: ['amazon label pdf', 'amazon shipping label 4 per page', 'amazon label print sheet', 'amazon label pdf 4 per page', 'print amazon labels a4', 'amazon label sheet maker', 'amazon label pdf free', 'amazon shipping label print', 'amazon label 4 per page', 'amazon label pdf no upload', 'amazon label sheet online', 'amazon label print free', 'amazon label pdf private', 'amazon label pdf browser', 'amazon label pdf no watermark'],
+    icon: 'label',
+    kind: 'pdf',
+    accepts: 'application/pdf',
+    steps: [
+      'Choose the Amazon label PDF you downloaded.',
+      'Click Make 4-per-page PDF to arrange the labels.',
+      'Download the A4 sheet and print it.',
+    ],
+    faq: [
+      {
+        q: 'How many Amazon labels fit on one page?',
+        a: 'Four labels fit on each A4 page in a 2x2 grid, with small gaps so you can cut them easily.',
+      },
+      {
+        q: 'Are my labels uploaded?',
+        a: 'No. The PDF is opened and arranged inside your browser, so nothing is sent to a server.',
+      },
+    ],
+  },
+  {
+    slug: 'flipkart-label-pdf',
+    name: 'Flipkart Label Sheet',
+    navLabel: 'Flipkart Labels',
+    short: 'Arrange Flipkart shipping labels 4 per A4 page for easy printing.',
+    heading: 'Print Flipkart labels 4 per page',
+    intro:
+      'Upload your Flipkart label PDF and get a clean A4 sheet with four labels per page, ready to print and cut.',
+    title: 'Flipkart Label PDF — 4 Labels Per Page Free',
+    description:
+      'Arrange Flipkart shipping labels 4 per A4 page for easy printing. Free, private and done in your browser — no uploads, no watermarks. No sign-up.',
+    keywords: ['flipkart label pdf', 'flipkart shipping label 4 per page', 'flipkart label print sheet', 'flipkart label pdf 4 per page', 'print flipkart labels a4', 'flipkart label sheet maker', 'flipkart label pdf free', 'flipkart shipping label print', 'flipkart label 4 per page', 'flipkart label pdf no upload', 'flipkart label sheet online', 'flipkart label print free', 'flipkart label pdf private', 'flipkart label pdf browser', 'flipkart label pdf no watermark'],
+    icon: 'label',
+    kind: 'pdf',
+    accepts: 'application/pdf',
+    steps: [
+      'Choose the Flipkart label PDF you downloaded.',
+      'Click Make 4-per-page PDF to arrange the labels.',
+      'Download the A4 sheet and print it.',
+    ],
+    faq: [
+      {
+        q: 'How many Flipkart labels fit on one page?',
+        a: 'Four labels fit on each A4 page in a 2x2 grid, with small gaps so you can cut them easily.',
+      },
+      {
+        q: 'Are my labels uploaded?',
+        a: 'No. The PDF is opened and arranged inside your browser, so nothing is sent to a server.',
+      },
+    ],
+  },
 ];
 
 export const toolBySlug = (slug: string) => tools.find((t) => t.slug === slug);

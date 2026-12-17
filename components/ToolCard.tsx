@@ -12,6 +12,9 @@ const anchors: Record<string, string> = {
   'page-numbers': 'Add page numbers to PDF online',
   watermark: 'Add watermark to PDF online',
   'pdf-to-images': 'Convert PDF to images online',
+  'meesho-label-pdf': 'Print Meesho labels 4 per page',
+  'amazon-label-pdf': 'Print Amazon labels 4 per page',
+  'flipkart-label-pdf': 'Print Flipkart labels 4 per page',
 };
 
 export default function ToolCard({ tool }: { tool: Tool }) {

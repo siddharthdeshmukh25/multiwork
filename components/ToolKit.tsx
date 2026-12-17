@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import Link from 'next/link';
 import Icon from './Icon';
 import { download, formatBytes } from '@/lib/pdf';
+import { toolLinks } from '@/lib/toolLinks';
 
 export function Dropzone({
   accept,
@@ -239,6 +241,20 @@ export function ResultPanel({
         <p className="result-safe">
           <Icon name="lock" size={13} /> Created on your device. Nothing was uploaded.
         </p>
+      </div>
+
+      <div className="result-suggest">
+        <h3>More free tools</h3>
+        <ul>
+          {toolLinks.map((tool) => (
+            <li key={tool.slug}>
+              <Link href={`/tools/${tool.slug}`}>
+                <strong>{tool.name}</strong>
+                <span>{tool.short}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
