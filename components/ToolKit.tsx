@@ -178,6 +178,7 @@ export function ResultPanel({
 }) {
   const [url, setUrl] = useState('');
   const [pdfPages, setPdfPages] = useState<string[]>([]);
+  const [previewError, setPreviewError] = useState(false);
   const isPdf = blob.type.includes('pdf');
   const isImage = blob.type.startsWith('image/');
   const isZip = blob.type.includes('zip');
@@ -197,6 +198,7 @@ export function ResultPanel({
       return;
     }
     setPdfPages([]);
+    setPreviewError(false);
     (async () => {
       try {
         const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
@@ -224,7 +226,10 @@ export function ResultPanel({
         await pdf.destroy();
         if (!cancelled) setPdfPages(images);
       } catch {
-        if (!cancelled) setPdfPages([]);
+        if (!cancelled) {
+          setPdfPages([]);
+          setPreviewError(true);
+        }
       }
     })();
     return () => {
@@ -248,6 +253,12 @@ export function ResultPanel({
                 />
               ))}
             </div>
+          ) : previewError ? (
+            <iframe
+              className="result-frame"
+              src={`${url}#toolbar=0&navpanes=0&view=FitH`}
+              title={filename}
+            />
           ) : (
             <div className="result-fileart">
               <span className="result-filebadge">PDF</span>
