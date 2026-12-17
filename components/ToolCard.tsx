@@ -15,6 +15,10 @@ const anchors: Record<string, string> = {
   'meesho-label-pdf': 'Print Meesho labels 4 per page',
   'amazon-label-pdf': 'Print Amazon labels 4 per page',
   'flipkart-label-pdf': 'Print Flipkart labels 4 per page',
+  'word-to-pdf': 'Convert Word to PDF online',
+  'pdf-to-word': 'Convert PDF to Word online',
+  'excel-to-pdf': 'Convert Excel to PDF online',
+  'pdf-to-excel': 'Convert PDF to Excel online',
 };
 
 export default function ToolCard({ tool }: { tool: Tool }) {

@@ -12,6 +12,8 @@ export type IconName =
   | 'watermark'
   | 'pdf-images'
   | 'label'
+  | 'word'
+  | 'excel'
   | 'arrow'
   | 'check'
   | 'upload'
@@ -95,6 +97,20 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M3 12.5V5a2 2 0 0 1 2-2h7.5L21 11.5 12.5 20 3 12.5Z" />
       <circle cx="8" cy="8" r="1.4" />
       <path d="M11 13h4M11 16h2" />
+    </>
+  ),
+  word: (
+    <>
+      <path d="M5 3h9l5 5v13H5z" />
+      <path d="M14 3v5h5" />
+      <path d="m8 11 1.6 6 1.4-4 1.4 4L16 11" />
+    </>
+  ),
+  excel: (
+    <>
+      <path d="M5 3h9l5 5v13H5z" />
+      <path d="M14 3v5h5" />
+      <path d="m8.5 11 5.5 6M14 11l-5.5 6" />
     </>
   ),
   arrow: (

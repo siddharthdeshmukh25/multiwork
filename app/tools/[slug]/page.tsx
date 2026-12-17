@@ -19,6 +19,10 @@ import PageNumbers from '@/components/tools/PageNumbers';
 import Watermark from '@/components/tools/Watermark';
 import PdfToImages from '@/components/tools/PdfToImages';
 import LabelTool from '@/components/tools/LabelTool';
+import WordToPdf from '@/components/tools/WordToPdf';
+import PdfToWord from '@/components/tools/PdfToWord';
+import ExcelToPdf from '@/components/tools/ExcelToPdf';
+import PdfToExcel from '@/components/tools/PdfToExcel';
 import ImagesToPdfGuide from '@/components/tools/ImagesToPdfGuide';
 import ToolShowcase from '@/components/ToolShowcase';
 
@@ -36,6 +40,10 @@ const components: Record<string, ComponentType> = {
   'meesho-label-pdf': () => <LabelTool marketplace="meesho" />,
   'amazon-label-pdf': () => <LabelTool marketplace="amazon" />,
   'flipkart-label-pdf': () => <LabelTool marketplace="flipkart" />,
+  'word-to-pdf': WordToPdf,
+  'pdf-to-word': PdfToWord,
+  'excel-to-pdf': ExcelToPdf,
+  'pdf-to-excel': PdfToExcel,
 };
 
 export function generateStaticParams() {

@@ -449,6 +449,110 @@ export const tools: Tool[] = [
       },
     ],
   },
+  {
+    slug: 'word-to-pdf',
+    name: 'Word to PDF',
+    navLabel: 'Word to PDF',
+    short: 'Convert Word DOCX documents into clean, print-ready PDFs.',
+    heading: 'Convert Word to PDF',
+    intro:
+      'Upload a Word .docx file and turn it into a PDF. Headings and paragraphs are kept clean, and nothing leaves your device.',
+    title: 'Word to PDF — Convert DOCX to PDF Free',
+    description:
+      'Convert Word DOCX files to PDF free in your browser. Headings and paragraphs stay clean, with no upload, no sign-up and no watermark. Free and easy.',
+    keywords: ['word to pdf', 'docx to pdf', 'convert word to pdf free', 'word to pdf converter', 'docx to pdf online', 'word to pdf no upload', 'word to pdf private', 'word to pdf browser', 'word to pdf no watermark', 'docx to pdf free'],
+    icon: 'word',
+    kind: 'pdf',
+    accepts: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    steps: [
+      'Choose the Word .docx file you want to convert.',
+      'Click Convert to PDF and wait for the pages to be laid out.',
+      'Download the PDF and open it anywhere.',
+    ],
+    faq: [
+      { q: 'Is Word to PDF free?', a: 'Yes. It is free with no account, no watermark and no daily limit.' },
+      { q: 'Are my documents uploaded?', a: 'No. The Word file is read and converted inside your browser, so nothing is sent to a server.' },
+      { q: 'Can I convert old .doc files?', a: 'This tool reads .docx files. Open older .doc files in Word or Google Docs and save them as .docx first.' },
+    ],
+  },
+  {
+    slug: 'pdf-to-word',
+    name: 'PDF to Word',
+    navLabel: 'PDF to Word',
+    short: 'Turn PDF files into editable Word documents in your browser.',
+    heading: 'Convert PDF to Word',
+    intro:
+      'Upload a PDF and get an editable Word document. Text is extracted page by page and opens in Word, Google Docs or any editor.',
+    title: 'PDF to Word — Free Editable DOC Converter',
+    description:
+      'Convert PDF files to editable Word documents free in your browser. Text is extracted page by page with no upload, no sign-up and no watermark.',
+    keywords: ['pdf to word', 'pdf to doc', 'convert pdf to word free', 'pdf to word converter', 'pdf to docx online', 'pdf to word no upload', 'pdf to word private', 'pdf to word browser', 'pdf to word no watermark', 'editable pdf to word'],
+    icon: 'word',
+    kind: 'pdf',
+    accepts: 'application/pdf',
+    steps: [
+      'Choose the PDF you want to convert to Word.',
+      'Click Convert to Word to extract the text page by page.',
+      'Download the .doc file and edit it in Word or Google Docs.',
+    ],
+    faq: [
+      { q: 'Is PDF to Word free?', a: 'Yes. It is free with no account, no watermark and no daily limit.' },
+      { q: 'Are my PDFs uploaded?', a: 'No. The PDF is read inside your browser, so nothing is sent to a server.' },
+      { q: 'Can I edit scanned PDFs?', a: 'Scanned PDFs have no selectable text. This tool needs a PDF with text and will tell you when none is found.' },
+    ],
+  },
+  {
+    slug: 'excel-to-pdf',
+    name: 'Excel to PDF',
+    navLabel: 'Excel to PDF',
+    short: 'Convert Excel XLSX spreadsheets into clean, printable PDF tables.',
+    heading: 'Convert Excel to PDF',
+    intro:
+      'Upload an Excel .xlsx file and get a PDF with every sheet as a landscape table. Column headers repeat on each page.',
+    title: 'Excel to PDF — Convert XLSX to PDF Free',
+    description:
+      'Convert Excel XLSX spreadsheets to PDF free in your browser. Tables keep rows and columns with no upload, no sign-up and no watermark. Easy online.',
+    keywords: ['excel to pdf', 'xlsx to pdf', 'convert excel to pdf free', 'excel to pdf converter', 'xlsx to pdf online', 'excel to pdf no upload', 'excel to pdf private', 'excel to pdf browser', 'excel to pdf no watermark', 'spreadsheet to pdf'],
+    icon: 'excel',
+    kind: 'pdf',
+    accepts: '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    steps: [
+      'Choose the Excel .xlsx file you want to convert.',
+      'Click Convert to PDF and wait for the tables to be drawn.',
+      'Download the PDF and print or share it.',
+    ],
+    faq: [
+      { q: 'Is Excel to PDF free?', a: 'Yes. It is free with no account, no watermark and no daily limit.' },
+      { q: 'Are my spreadsheets uploaded?', a: 'No. The spreadsheet is read and converted inside your browser, so nothing is sent to a server.' },
+      { q: 'Can I convert old .xls files?', a: 'This tool reads .xlsx files. Open older .xls files in Excel or Google Sheets and save them as .xlsx first.' },
+    ],
+  },
+  {
+    slug: 'pdf-to-excel',
+    name: 'PDF to Excel',
+    navLabel: 'PDF to Excel',
+    short: 'Turn PDF text and tables into an editable Excel spreadsheet.',
+    heading: 'Convert PDF to Excel',
+    intro:
+      'Upload a PDF and get an editable Excel file. Each page is arranged into rows and columns so you can edit the data.',
+    title: 'PDF to Excel — Free XLS Table Converter',
+    description:
+      'Convert PDF tables to editable Excel spreadsheets free in your browser. Text is arranged row by row with no upload, no sign-up and no watermark.',
+    keywords: ['pdf to excel', 'pdf to xls', 'convert pdf to excel free', 'pdf to excel converter', 'pdf to xls online', 'pdf to excel no upload', 'pdf to excel private', 'pdf to excel browser', 'pdf to excel no watermark', 'pdf table to excel'],
+    icon: 'excel',
+    kind: 'pdf',
+    accepts: 'application/pdf',
+    steps: [
+      'Choose the PDF you want to convert to Excel.',
+      'Click Convert to Excel to read rows and columns page by page.',
+      'Download the .xls file and open it in Excel or Google Sheets.',
+    ],
+    faq: [
+      { q: 'Is PDF to Excel free?', a: 'Yes. It is free with no account, no watermark and no daily limit.' },
+      { q: 'Are my PDFs uploaded?', a: 'No. The PDF is read inside your browser, so nothing is sent to a server.' },
+      { q: 'Can I convert scanned PDFs?', a: 'Scanned PDFs have no selectable text. This tool needs a PDF with text and will tell you when none is found.' },
+    ],
+  },
 ];
 
 export const toolBySlug = (slug: string) => tools.find((t) => t.slug === slug);
