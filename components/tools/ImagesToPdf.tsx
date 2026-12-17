@@ -303,6 +303,26 @@ export default function ImagesToPdf({
     setProgress(0);
   }
 
+  function moveItem(id: string, direction: -1 | 1) {
+    const index = items.findIndex((entry) => entry.id === id);
+    if (index < 0) return;
+    const target = index + direction;
+    if (target < 0 || target >= items.length) return;
+    setItems((previous) => {
+      const copy = [...previous];
+      const [moved] = copy.splice(index, 1);
+      copy.splice(target, 0, moved);
+      return copy;
+    });
+  }
+
+  const summary =
+    items.length === 0
+      ? 'Your images never leave this device.'
+      : `${targetItems.length} of ${ordered.length} image${ordered.length === 1 ? '' : 's'} will become ${
+          separate && targetItems.length > 1 ? 'separate PDFs (ZIP)' : 'one PDF'
+        }${selectedItems.length > 0 ? ' — selected only' : ''}.`;
+
   return (
     <>
       <input
@@ -317,311 +337,442 @@ export default function ImagesToPdf({
         }}
       />
 
-      <div className="imgpdf">
-        <div className="imgpdf-bar" role="toolbar" aria-label="PDF editor tools">
-          <button
-            type="button"
-            className="imgpdf-tool imgpdf-add"
-            onClick={() => inputRef.current?.click()}
-            disabled={busy}
-            aria-label="Add images"
-            title="Add images"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 8v8M8 12h8" />
-            </svg>
-          </button>
-
-          <span className="imgpdf-sep" aria-hidden="true" />
-
-          <button
-            type="button"
-            className="imgpdf-tool"
-            onClick={() => rotateTargets(-90)}
-            disabled={ordered.length === 0 || busy}
-            aria-label="Rotate left"
-            title="Rotate left"
-          >
-            <Icon name="rotate" size={17} className="flip-x" />
-          </button>
-          <button
-            type="button"
-            className="imgpdf-tool"
-            onClick={() => rotateTargets(90)}
-            disabled={ordered.length === 0 || busy}
-            aria-label="Rotate right"
-            title="Rotate right"
-          >
-            <Icon name="rotate" size={17} />
-          </button>
-          <button
-            type="button"
-            className="imgpdf-tool danger"
-            onClick={removeTargets}
-            disabled={selectedItems.length === 0 || busy}
-            aria-label="Delete selected"
-            title="Delete selected"
-          >
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
-            </svg>
-          </button>
-
-          <span className="imgpdf-sep" aria-hidden="true" />
-
-          <label className="imgpdf-select">
-            <span className="sr-only">Page size</span>
-            <select value={size} onChange={(e) => setSize(e.target.value as SizeOption)} aria-label="Page size">
-              <option value="a4">A4</option>
-              <option value="letter">US Letter</option>
-              <option value="legal">US Legal</option>
-              <option value="fit">Match each image</option>
-            </select>
-          </label>
-          <label className="imgpdf-select">
-            <span className="sr-only">Orientation</span>
-            <select
-              value={orientation}
-              onChange={(e) => setOrientation(e.target.value as typeof orientation)}
-              disabled={size === 'fit'}
-              aria-label="Orientation"
-            >
-              <option value="auto">Auto</option>
-              <option value="portrait">Portrait</option>
-              <option value="landscape">Landscape</option>
-            </select>
-          </label>
-          <label className="imgpdf-select">
-            <span className="sr-only">Margin</span>
-            <select value={margin} onChange={(e) => setMargin(e.target.value)} aria-label="Margin">
-              <option value="0">No margin</option>
-              <option value="10">Small margins</option>
-              <option value="20">Big margins</option>
-            </select>
-          </label>
-          <label className="imgpdf-select imgpdf-select-hide-sm">
-            <span className="sr-only">Image quality</span>
-            <select value={quality} onChange={(e) => setQuality(e.target.value)} aria-label="Image quality">
-              <option value="small">Smaller file</option>
-              <option value="high">Balanced</option>
-              <option value="max">Max detail</option>
-            </select>
-          </label>
-
-          <label className="imgpdf-switch">
-            <input
-              type="checkbox"
-              checked={separate}
-              onChange={(e) => setSeparate(e.target.checked)}
+      <div className="studio">
+        {result ? (
+          <div className="studio-done">
+            <ResultPanel
+              blob={result.blob}
+              filename={result.name}
+              detail={result.detail}
+              onReset={reset}
+              resetLabel="Start over"
             />
-            <span className="imgpdf-track" aria-hidden="true" />
-            <span>Separate PDFs</span>
-          </label>
+          </div>
+        ) : (
+          <div className="studio-body">
+            <section className="studio-canvas" aria-label="Image pages">
+              <div className="studio-canvas-head">
+                <div>
+                  <span className="studio-kicker">
+                    {items.length === 0 ? 'Step 1' : `Pages · ${ordered.length}`}
+                  </span>
+                  <h2>{items.length === 0 ? 'Add your images' : 'Arrange your pages'}</h2>
+                </div>
+                <button
+                  type="button"
+                  className={items.length === 0 ? 'studio-round' : 'studio-add-btn'}
+                  onClick={() => inputRef.current?.click()}
+                  disabled={busy}
+                  aria-label="Add images"
+                  title="Add images"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  {items.length > 0 && <span>Add images</span>}
+                </button>
+              </div>
 
-          <button
-            type="button"
-            className="imgpdf-finish"
-            onClick={convert}
-            disabled={ordered.length === 0 || busy}
-          >
-            {busy ? 'Creating…' : 'Finish'}
-            {!busy && <Icon name="arrow" size={17} />}
-          </button>
-        </div>
-
-        <div className="workspace-body">
-          {result ? (
-            <>
-              <ResultPanel
-                blob={result.blob}
-                filename={result.name}
-                detail={result.detail}
-                onReset={reset}
-              />
-              <p className="hint" style={{ marginTop: 14, fontSize: 13.5, color: 'var(--ink-3)' }}>
-                Nothing was uploaded to a server. All files stay on this device.
-              </p>
-            </>
-          ) : items.length === 0 ? (
-            <Dropzone
-              accept={accept}
-              onFiles={addFiles}
-              title="Select images or drop them here"
-              hint="JPG, PNG and WebP · add as many as you like"
-            />
-          ) : (
-            <div
-              className={`imgpdf-stage${dragging ? ' is-over' : ''}`}
-              onDragOver={onZoneDragOver}
-              onDragLeave={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false);
-              }}
-              onDrop={onZoneDrop}
-            >
-              <div className="imgpdf-controls">
-                <label className="imgpdf-check">
-                  <input
-                    ref={selectAllRef}
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={toggleAll}
+              {items.length === 0 ? (
+                <>
+                  <Dropzone
+                    accept={accept}
+                    onFiles={addFiles}
+                    title="Select images or drop them here"
+                    hint="JPG, PNG and WebP — add as many as you like"
                   />
-                  <span>Select all</span>
-                </label>
-
-                <div className="imgpdf-controls-right">
-                  <label className="imgpdf-select">
-                    <span className="sr-only">Sort pages</span>
-                    <select
-                      value={sort}
-                      onChange={(e) => setSort(e.target.value as SortKey)}
-                      aria-label="Sort pages"
-                    >
-                      <option value="manual">Page order</option>
-                      <option value="name-asc">Name A–Z</option>
-                      <option value="name-desc">Name Z–A</option>
-                    </select>
-                  </label>
-                  <div className="imgpdf-viewtoggle" role="group" aria-label="View">
-                    <button
-                      type="button"
-                      className={view === 'list' ? 'is-active' : undefined}
-                      aria-pressed={view === 'list'}
-                      aria-label="List view"
-                      title="List view"
-                      onClick={() => setView('list')}
-                    >
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                        <path d="M8 6h12M8 12h12M8 18h12" />
-                        <circle cx="4" cy="6" r="1" fill="currentColor" />
-                        <circle cx="4" cy="12" r="1" fill="currentColor" />
-                        <circle cx="4" cy="18" r="1" fill="currentColor" />
-                      </svg>
-                    </button>
-                    <button
-                      type="button"
-                      className={view === 'grid' ? 'is-active' : undefined}
-                      aria-pressed={view === 'grid'}
-                      aria-label="Grid view"
-                      title="Grid view"
-                      onClick={() => setView('grid')}
-                    >
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-                        <rect x="4" y="4" width="6.5" height="6.5" rx="1" />
-                        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1" />
-                        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1" />
-                        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1" />
-                      </svg>
-                    </button>
+                  <div className="studio-tips">
+                    <span>JPG · PNG · WebP</span>
+                    <span>Drag to reorder</span>
+                    <span>100% on your device</span>
                   </div>
+                </>
+              ) : (
+                <>
+                  <div className="imgpdf-controls">
+                    <label className="imgpdf-check">
+                      <input
+                        ref={selectAllRef}
+                        type="checkbox"
+                        checked={allSelected}
+                        onChange={toggleAll}
+                      />
+                      <span>Select all</span>
+                    </label>
+
+                    <div className="imgpdf-controls-right">
+                      <label className="imgpdf-select">
+                        <span className="sr-only">Sort pages</span>
+                        <select
+                          value={sort}
+                          onChange={(e) => setSort(e.target.value as SortKey)}
+                          aria-label="Sort pages"
+                        >
+                          <option value="manual">Page order</option>
+                          <option value="name-asc">Name A–Z</option>
+                          <option value="name-desc">Name Z–A</option>
+                        </select>
+                      </label>
+                      <div className="imgpdf-viewtoggle" role="group" aria-label="View">
+                        <button
+                          type="button"
+                          className={view === 'list' ? 'is-active' : undefined}
+                          aria-pressed={view === 'list'}
+                          aria-label="List view"
+                          title="List view"
+                          onClick={() => setView('list')}
+                        >
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                            <path d="M8 6h12M8 12h12M8 18h12" />
+                            <circle cx="4" cy="6" r="1" fill="currentColor" />
+                            <circle cx="4" cy="12" r="1" fill="currentColor" />
+                            <circle cx="4" cy="18" r="1" fill="currentColor" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          className={view === 'grid' ? 'is-active' : undefined}
+                          aria-pressed={view === 'grid'}
+                          aria-label="Grid view"
+                          title="Grid view"
+                          onClick={() => setView('grid')}
+                        >
+                          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+                            <rect x="4" y="4" width="6.5" height="6.5" rx="1" />
+                            <rect x="13.5" y="4" width="6.5" height="6.5" rx="1" />
+                            <rect x="4" y="13.5" width="6.5" height="6.5" rx="1" />
+                            <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="studio-toolbar">
+                    <button
+                      type="button"
+                      className="studio-tool-btn"
+                      onClick={() => rotateTargets(-90)}
+                      disabled={busy}
+                    >
+                      <Icon name="rotate" size={16} className="flip-x" />
+                      <span>Rotate left</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="studio-tool-btn"
+                      onClick={() => rotateTargets(90)}
+                      disabled={busy}
+                    >
+                      <Icon name="rotate" size={16} />
+                      <span>Rotate right</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="studio-tool-btn danger"
+                      onClick={removeTargets}
+                      disabled={selectedItems.length === 0 || busy}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+                      </svg>
+                      <span>Delete selected</span>
+                    </button>
+                    <p className="studio-summary">{summary}</p>
+                  </div>
+
+                  <div
+                    className={`imgpdf-stage${dragging ? ' is-over' : ''}`}
+                    onDragOver={onZoneDragOver}
+                    onDragLeave={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false);
+                    }}
+                    onDrop={onZoneDrop}
+                  >
+                    <ul className={`imgpdf-grid${view === 'list' ? ' is-list' : ''}`}>
+                      {ordered.map((item, index) => {
+                        const isSelected = selected.has(item.id);
+                        return (
+                          <li
+                            key={item.id}
+                            className={`imgpdf-card${isSelected ? ' is-selected' : ''}${
+                              dropIndex === index ? ' is-drop' : ''
+                            }`}
+                            draggable={sort === 'manual'}
+                            onDragStart={(event) => onCardDragStart(event, item.id)}
+                            onDragEnd={() => {
+                              dragRef.current = null;
+                              setDropIndex(null);
+                            }}
+                            onDragOver={(event) => onCardDragOver(event, index)}
+                            onDrop={(event) => onCardDrop(event, index)}
+                          >
+                            <input
+                              className="imgpdf-card-check"
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => toggle(item.id)}
+                              aria-label={`Select ${item.file.name}`}
+                            />
+                            <div className="imgpdf-thumb-wrap">
+                              <span className="imgpdf-index" aria-hidden="true">
+                                {index + 1}
+                              </span>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                className="imgpdf-thumb"
+                                src={item.url}
+                                alt={item.file.name}
+                                style={{ transform: `rotate(${item.rotation}deg)` }}
+                              />
+                              <div className="imgpdf-card-actions">
+                                <button
+                                  type="button"
+                                  className="imgpdf-move"
+                                  title="Move earlier"
+                                  aria-label={`Move ${item.file.name} earlier`}
+                                  disabled={index === 0}
+                                  onClick={() => moveItem(item.id, -1)}
+                                >
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="m14 7-5 5 5 5" />
+                                  </svg>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="imgpdf-move"
+                                  title="Move later"
+                                  aria-label={`Move ${item.file.name} later`}
+                                  disabled={index === ordered.length - 1}
+                                  onClick={() => moveItem(item.id, 1)}
+                                >
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="m10 7 5 5-5 5" />
+                                  </svg>
+                                </button>
+                                <button
+                                  type="button"
+                                  title="Rotate left"
+                                  aria-label={`Rotate ${item.file.name} left`}
+                                  onClick={() => rotateItems([item.id], -90)}
+                                >
+                                  <Icon name="rotate" size={15} className="flip-x" />
+                                </button>
+                                <button
+                                  type="button"
+                                  title="Rotate right"
+                                  aria-label={`Rotate ${item.file.name} right`}
+                                  onClick={() => rotateItems([item.id], 90)}
+                                >
+                                  <Icon name="rotate" size={15} />
+                                </button>
+                                <button
+                                  type="button"
+                                  title="Remove"
+                                  className="danger"
+                                  aria-label={`Remove ${item.file.name}`}
+                                  onClick={() => removeItems([item.id])}
+                                >
+                                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                                    <path d="M6 6l12 12M18 6 6 18" />
+                                  </svg>
+                                </button>
+                              </div>
+                            </div>
+                            <div className="imgpdf-card-name" title={item.file.name}>
+                              {item.file.name}
+                            </div>
+                          </li>
+                        );
+                      })}
+
+                      <li className="imgpdf-card imgpdf-addcard">
+                        <button
+                          type="button"
+                          onClick={() => inputRef.current?.click()}
+                          disabled={busy}
+                          aria-label="Add more images"
+                        >
+                          <span className="imgpdf-addcard-plus" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+                              <circle cx="12" cy="12" r="9" />
+                              <path d="M12 8v8M8 12h8" />
+                            </svg>
+                          </span>
+                          <strong>Add images</strong>
+                          <span>or drop files here</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </>
+              )}
+              {error && <Notice>{error}</Notice>}
+            </section>
+
+            <aside className="studio-panel" aria-label="PDF settings">
+              <div className="studio-panel-head">
+                <h2>Images to PDF</h2>
+                <p>Choose the page layout before you convert.</p>
+              </div>
+
+              <div className="studio-field">
+                <span className="studio-label">Page orientation</span>
+                <div className="opt-grid opt-3" role="group" aria-label="Page orientation">
+                  <button
+                    type="button"
+                    className={`opt-card${orientation === 'auto' ? ' is-active' : ''}`}
+                    aria-pressed={orientation === 'auto'}
+                    onClick={() => setOrientation('auto')}
+                    disabled={size === 'fit'}
+                  >
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                      <rect x="7" y="4" width="10" height="16" rx="1.6" />
+                      <path d="M4 9v6M20 9v6" strokeLinecap="round" />
+                    </svg>
+                    <span>Auto</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`opt-card${orientation === 'portrait' ? ' is-active' : ''}`}
+                    aria-pressed={orientation === 'portrait'}
+                    onClick={() => setOrientation('portrait')}
+                    disabled={size === 'fit'}
+                  >
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                      <rect x="7" y="3" width="10" height="18" rx="1.6" />
+                    </svg>
+                    <span>Portrait</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`opt-card${orientation === 'landscape' ? ' is-active' : ''}`}
+                    aria-pressed={orientation === 'landscape'}
+                    onClick={() => setOrientation('landscape')}
+                    disabled={size === 'fit'}
+                  >
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                      <rect x="3" y="7" width="18" height="10" rx="1.6" />
+                    </svg>
+                    <span>Landscape</span>
+                  </button>
                 </div>
               </div>
 
-              <ul className={`imgpdf-grid${view === 'list' ? ' is-list' : ''}`}>
-                {ordered.map((item, index) => {
-                  const isSelected = selected.has(item.id);
-                  return (
-                    <li
-                      key={item.id}
-                      className={`imgpdf-card${isSelected ? ' is-selected' : ''}${
-                        dropIndex === index ? ' is-drop' : ''
-                      }`}
-                      draggable={sort === 'manual'}
-                      onDragStart={(event) => onCardDragStart(event, item.id)}
-                      onDragEnd={() => {
-                        dragRef.current = null;
-                        setDropIndex(null);
-                      }}
-                      onDragOver={(event) => onCardDragOver(event, index)}
-                      onDrop={(event) => onCardDrop(event, index)}
-                    >
-                      <input
-                        className="imgpdf-card-check"
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={() => toggle(item.id)}
-                        aria-label={`Select ${item.file.name}`}
-                      />
-                      <div className="imgpdf-thumb-wrap">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          className="imgpdf-thumb"
-                          src={item.url}
-                          alt={item.file.name}
-                          style={{ transform: `rotate(${item.rotation}deg)` }}
-                        />
-                        <div className="imgpdf-card-actions">
-                          <button
-                            type="button"
-                            title="Rotate left"
-                            aria-label={`Rotate ${item.file.name} left`}
-                            onClick={() => rotateItems([item.id], -90)}
-                          >
-                            <Icon name="rotate" size={15} className="flip-x" />
-                          </button>
-                          <button
-                            type="button"
-                            title="Rotate right"
-                            aria-label={`Rotate ${item.file.name} right`}
-                            onClick={() => rotateItems([item.id], 90)}
-                          >
-                            <Icon name="rotate" size={15} />
-                          </button>
-                          <button
-                            type="button"
-                            title="Remove"
-                            className="danger"
-                            aria-label={`Remove ${item.file.name}`}
-                            onClick={() => removeItems([item.id])}
-                          >
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                              <path d="M6 6l12 12M18 6 6 18" />
-                            </svg>
-                          </button>
-                        </div>
-                      </div>
-                      <div className="imgpdf-card-name" title={item.file.name}>
-                        {item.file.name}
-                      </div>
-                    </li>
-                  );
-                })}
-
-                <li className="imgpdf-card imgpdf-addcard">
-                  <button
-                    type="button"
-                    onClick={() => inputRef.current?.click()}
-                    disabled={busy}
-                    aria-label="Add more images"
+              <div className="studio-field">
+                <label className="studio-label" htmlFor="studio-size">
+                  Page size
+                </label>
+                <div className="studio-select">
+                  <select
+                    id="studio-size"
+                    value={size}
+                    onChange={(e) => setSize(e.target.value as SizeOption)}
                   >
-                    <span className="imgpdf-addcard-plus" aria-hidden="true">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M12 8v8M8 12h8" />
-                      </svg>
-                    </span>
-                    <strong>Add images</strong>
-                    <span>or drop files here</span>
-                  </button>
-                </li>
-              </ul>
-            </div>
-          )}
-          {error && <Notice>{error}</Notice>}
-        </div>
+                    <option value="a4">A4 Standard</option>
+                    <option value="letter">US Letter</option>
+                    <option value="legal">US Legal</option>
+                    <option value="fit">Match each image</option>
+                  </select>
+                </div>
+              </div>
 
-        <div className="workspace-foot">
-          <span className="hint">
-            {items.length === 0
-              ? 'Your images never leave this device.'
-              : `${targetItems.length} of ${ordered.length} image${
-                  ordered.length === 1 ? '' : 's'
-                } will become ${separate && targetItems.length > 1 ? 'separate PDFs' : 'one PDF'}${
-                  selectedItems.length > 0 ? ' (selected)' : ''
-                }.`}
-          </span>
-        </div>
+              <div className="studio-field">
+                <span className="studio-label">Page margins</span>
+                <div className="opt-grid opt-3" role="group" aria-label="Page margins">
+                  {(
+                    [
+                      { value: '0', label: 'No margins' },
+                      { value: '10', label: 'Small margins' },
+                      { value: '20', label: 'Big margins' },
+                    ] as const
+                  ).map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className={`opt-card${margin === option.value ? ' is-active' : ''}`}
+                      aria-pressed={margin === option.value}
+                      onClick={() => setMargin(option.value)}
+                    >
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                        <rect x="4" y="4" width="16" height="16" rx="2" />
+                        <rect
+                          x={option.value === '0' ? 6 : option.value === '10' ? 8 : 10}
+                          y={option.value === '0' ? 6 : option.value === '10' ? 8 : 10}
+                          width={option.value === '0' ? 12 : option.value === '10' ? 8 : 4}
+                          height={option.value === '0' ? 12 : option.value === '10' ? 8 : 4}
+                          rx="1"
+                          fill="currentColor"
+                          opacity="0.35"
+                        />
+                      </svg>
+                      <span>{option.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="studio-field">
+                <label className="studio-label" htmlFor="studio-quality">
+                  Image quality
+                </label>
+                <div className="studio-select">
+                  <select
+                    id="studio-quality"
+                    value={quality}
+                    onChange={(e) => setQuality(e.target.value)}
+                  >
+                    <option value="small">Smaller file</option>
+                    <option value="high">Balanced</option>
+                    <option value="max">Max detail</option>
+                  </select>
+                </div>
+              </div>
+
+              <label className="studio-merge">
+                <input
+                  type="checkbox"
+                  checked={!separate}
+                  onChange={(e) => setSeparate(!e.target.checked)}
+                />
+                <span>
+                  <strong>Merge into one PDF</strong>
+                  <small>Uncheck to get a separate PDF for each image.</small>
+                </span>
+              </label>
+
+              <button
+                type="button"
+                className="imgpdf-finish studio-convert"
+                onClick={convert}
+                disabled={ordered.length === 0 || busy}
+              >
+                {busy
+                  ? 'Creating…'
+                  : ordered.length === 0
+                    ? 'Convert to PDF'
+                    : `Convert ${targetItems.length} image${targetItems.length === 1 ? '' : 's'}`}
+                {!busy && <Icon name="arrow" size={17} />}
+              </button>
+              <button
+                type="button"
+                className="studio-reset"
+                onClick={reset}
+                disabled={items.length === 0 || busy}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20 11a8 8 0 1 0-2.5 6.3" />
+                  <path d="M20 4v7h-7" />
+                </svg>
+                Reset
+              </button>
+
+              <p className="studio-safe">
+                <Icon name="lock" size={13} /> Files stay on your device. Nothing is uploaded.
+              </p>
+            </aside>
+          </div>
+        )}
       </div>
 
       <ProcessingModal

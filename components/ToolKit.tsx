@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import Icon from './Icon';
 import { download, formatBytes } from '@/lib/pdf';
 
@@ -111,6 +111,23 @@ export function ProcessingModal({
   return (
     <div className="progress-overlay" role="status" aria-live="polite">
       <div className="progress-card">
+        <div className="proc-art" aria-hidden="true">
+          <span className="proc-ring" />
+          <span className="proc-spark proc-spark-1" />
+          <span className="proc-spark proc-spark-2" />
+          <span className="proc-spark proc-spark-3" />
+          <span className="proc-card proc-from">
+            <span className="proc-badge">IMG</span>
+            <span className="proc-line" />
+            <span className="proc-line short" />
+          </span>
+          <span className="proc-trail" />
+          <span className="proc-card proc-to">
+            <span className="proc-badge is-pdf">PDF</span>
+            <span className="proc-line" />
+            <span className="proc-line short" />
+          </span>
+        </div>
         <h2>{title}</h2>
         {subtitle && <p className="sub">{subtitle}</p>}
 
@@ -157,25 +174,71 @@ export function ResultPanel({
   onReset: () => void;
   resetLabel?: string;
 }) {
+  const [url, setUrl] = useState('');
+  const isPdf = blob.type.includes('pdf');
+  const isImage = blob.type.startsWith('image/');
+  const isZip = blob.type.includes('zip');
+
+  useEffect(() => {
+    const next = URL.createObjectURL(blob);
+    setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [blob]);
+
   return (
-    <div className="result">
-      <span className="ok-icon">
-        <Icon name="check" size={16} strokeWidth={3} />
-      </span>
-      <div>
-        <div className="r-name">{filename}</div>
-        <div className="r-meta">
-          {formatBytes(blob.size)}
-          {detail ? ` · ${detail}` : ''}
-        </div>
+    <div className="result result-done">
+      <div className="result-preview" aria-hidden={!url}>
+        {url && isPdf ? (
+          <iframe className="result-frame" src={`${url}#toolbar=0&navpanes=0&view=FitH`} title={filename} />
+        ) : url && isImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="result-image" src={url} alt={filename} />
+        ) : (
+          <div className="result-fileart">
+            <span className="result-filebadge">{isZip ? 'ZIP' : 'FILE'}</span>
+            <strong>{filename}</strong>
+            <span>Ready to download</span>
+          </div>
+        )}
       </div>
-      <div className="r-actions">
-        <button type="button" className="btn btn-outline" onClick={onReset}>
-          {resetLabel}
-        </button>
-        <button type="button" className="btn btn-primary" onClick={() => download(blob, filename)}>
-          Download
-        </button>
+
+      <div className="result-panel">
+        <div className="result-done-head">
+          <span className="ok-icon">
+            <Icon name="check" size={16} strokeWidth={3} />
+          </span>
+          <div>
+            <div className="result-overline">Completed</div>
+            <h2>Your file is ready</h2>
+          </div>
+        </div>
+
+        <div className="result-filecard">
+          <span className="result-fileicon" aria-hidden="true">
+            <Icon name={isImage ? 'image' : 'check'} size={18} />
+          </span>
+          <div>
+            <div className="r-name">{filename}</div>
+            <div className="r-meta">
+              {formatBytes(blob.size)}
+              {detail ? ` · ${detail}` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div className="r-actions">
+          <button type="button" className="btn btn-primary" onClick={() => download(blob, filename)}>
+            <Icon name="upload" size={16} className="result-dl-icon" />
+            Download
+          </button>
+          <button type="button" className="btn btn-outline" onClick={onReset}>
+            {resetLabel}
+          </button>
+        </div>
+
+        <p className="result-safe">
+          <Icon name="lock" size={13} /> Created on your device. Nothing was uploaded.
+        </p>
       </div>
     </div>
   );
