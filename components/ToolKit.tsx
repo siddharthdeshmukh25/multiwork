@@ -177,6 +177,7 @@ export function ResultPanel({
   resetLabel?: string;
 }) {
   const [url, setUrl] = useState('');
+  const [pdfPages, setPdfPages] = useState<string[]>([]);
   const isPdf = blob.type.includes('pdf');
   const isImage = blob.type.startsWith('image/');
   const isZip = blob.type.includes('zip');
@@ -187,11 +188,73 @@ export function ResultPanel({
     return () => URL.revokeObjectURL(next);
   }, [blob]);
 
+  // Render the first pages of a PDF to images so the preview works on mobile
+  // and desktop without depending on the browser PDF viewer.
+  useEffect(() => {
+    let cancelled = false;
+    if (!isPdf) {
+      setPdfPages([]);
+      return;
+    }
+    setPdfPages([]);
+    (async () => {
+      try {
+        const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+        pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+        const data = new Uint8Array(await blob.arrayBuffer());
+        const pdf = await pdfjs.getDocument({ data }).promise;
+        const total = Math.min(pdf.numPages, 4);
+        const images: string[] = [];
+        for (let pageNumber = 1; pageNumber <= total; pageNumber += 1) {
+          const page = await pdf.getPage(pageNumber);
+          const base = page.getViewport({ scale: 1 });
+          const scale = Math.max(0.6, Math.min(2, 560 / base.width));
+          const viewport = page.getViewport({ scale });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.floor(viewport.width));
+          canvas.height = Math.max(1, Math.floor(viewport.height));
+          const context = canvas.getContext('2d');
+          if (!context) continue;
+          context.fillStyle = '#ffffff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: context, viewport }).promise;
+          if (cancelled) return;
+          images.push(canvas.toDataURL('image/jpeg', 0.82));
+        }
+        await pdf.destroy();
+        if (!cancelled) setPdfPages(images);
+      } catch {
+        if (!cancelled) setPdfPages([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [blob, isPdf]);
+
   return (
     <div className="result result-done">
       <div className="result-preview" aria-hidden={!url}>
         {url && isPdf ? (
-          <iframe className="result-frame" src={`${url}#toolbar=0&navpanes=0&view=FitH`} title={filename} />
+          pdfPages.length > 0 ? (
+            <div className="result-pages">
+              {pdfPages.map((src, index) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={index}
+                  className="result-page-img"
+                  src={src}
+                  alt={`${filename} page ${index + 1}`}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="result-fileart">
+              <span className="result-filebadge">PDF</span>
+              <strong>{filename}</strong>
+              <span>Preparing preview…</span>
+            </div>
+          )
         ) : url && isImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img className="result-image" src={url} alt={filename} />
