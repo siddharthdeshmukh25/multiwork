@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Icon from '@/components/Icon';
 import { tools } from '@/lib/tools';
 
 export default function SiteFooter() {
@@ -12,41 +13,74 @@ export default function SiteFooter() {
               <span className="brand-mark">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M6 3h8l4 4v14H6z" fill="currentColor" opacity="0.95" />
-                  <path d="M9 12h6M9 16h4" stroke="#4338ca" strokeWidth="1.8" strokeLinecap="round" />
+                  <path d="M9 12h6M9 16h4" stroke="#111827" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
               </span>
               MultiWork
             </span>
             <p>
-              Small, focused PDF tools that run inside your browser. Nothing is uploaded, nothing is
-              stored, and there is no account to create.
+              Free PDF tools that run in your browser. No uploads, no sign-up and no watermarks.
             </p>
-          </div>
-
-          <div>
-            <h3>Tools</h3>
-            <ul>
-              {tools.slice(0, 5).map((tool) => (
-                <li key={tool.slug}>
-                  <Link href={`/tools/${tool.slug}`}>{tool.name}</Link>
-                </li>
-              ))}
+            <ul className="footer-points">
+              <li>
+                <Icon name="lock" size={14} />
+                Files stay on your device
+              </li>
+              <li>
+                <Icon name="check" size={14} />
+                Free, with no account
+              </li>
+              <li>
+                <Icon name="check" size={14} />
+                Works on phone and desktop
+              </li>
             </ul>
           </div>
 
           <div>
-            <h3>More tools</h3>
+            <h3>Convert</h3>
             <ul>
-              {tools.slice(5).map((tool) => (
-                <li key={tool.slug}>
-                  <Link href={`/tools/${tool.slug}`}>{tool.name}</Link>
-                </li>
-              ))}
+              {tools
+                .filter((tool) => ['images-to-pdf', 'jpg-to-pdf', 'pdf-to-images'].includes(tool.slug))
+                .map((tool) => (
+                  <li key={tool.slug}>
+                    <Link href={`/tools/${tool.slug}`}>{tool.name}</Link>
+                  </li>
+                ))}
+            </ul>
+            <h3 className="footer-h2">Organize</h3>
+            <ul>
+              {tools
+                .filter((tool) => ['merge-pdf', 'split-pdf', 'extract-pages', 'remove-pages'].includes(tool.slug))
+                .map((tool) => (
+                  <li key={tool.slug}>
+                    <Link href={`/tools/${tool.slug}`}>{tool.name}</Link>
+                  </li>
+                ))}
             </ul>
           </div>
 
           <div>
-            <h3>Site</h3>
+            <h3>Edit and stamp</h3>
+            <ul>
+              {tools
+                .filter((tool) => ['rotate-pdf', 'page-numbers', 'watermark'].includes(tool.slug))
+                .map((tool) => (
+                  <li key={tool.slug}>
+                    <Link href={`/tools/${tool.slug}`}>{tool.name}</Link>
+                  </li>
+                ))}
+            </ul>
+            <h3 className="footer-h2">All tools</h3>
+            <ul>
+              <li>
+                <Link href="/tools">Browse every PDF tool</Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3>Company</h3>
             <ul>
               <li>
                 <Link href="/about">About</Link>
@@ -66,7 +100,12 @@ export default function SiteFooter() {
 
         <div className="footer-bottom">
           <span>© {year} MultiWork. All rights reserved.</span>
-          <span>Built for phones and desktops, in English.</span>
+          <span className="footer-links">
+            <Link href="/about">About</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+            <Link href="/contact">Contact</Link>
+          </span>
         </div>
       </div>
     </footer>

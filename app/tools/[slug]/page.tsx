@@ -19,6 +19,7 @@ import PageNumbers from '@/components/tools/PageNumbers';
 import Watermark from '@/components/tools/Watermark';
 import PdfToImages from '@/components/tools/PdfToImages';
 import ImagesToPdfGuide from '@/components/tools/ImagesToPdfGuide';
+import ToolShowcase from '@/components/ToolShowcase';
 
 const components: Record<string, ComponentType> = {
   'images-to-pdf': ImagesToPdf,
@@ -175,17 +176,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             <ImagesToPdfGuide slug={slug} />
           ) : (
             <>
-              <section style={{ marginTop: 44, maxWidth: 760 }}>
-                <h2 style={{ fontSize: 21 }}>How to use it</h2>
-                <div className="steps" style={{ marginTop: 18 }}>
-                  {tool.steps.map((step, index) => (
-                    <div className="step" key={step}>
-                      <span className="num">{String(index + 1).padStart(2, '0')}</span>
-                      <p style={{ marginTop: 8, fontSize: 14.4 }}>{step}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
+              <ToolShowcase tool={tool} />
 
               <section style={{ marginTop: 44, maxWidth: 760 }}>
                 <h2 style={{ fontSize: 21 }}>Common questions</h2>
