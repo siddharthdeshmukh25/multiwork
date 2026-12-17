@@ -18,6 +18,7 @@ import RotatePdf from '@/components/tools/RotatePdf';
 import PageNumbers from '@/components/tools/PageNumbers';
 import Watermark from '@/components/tools/Watermark';
 import PdfToImages from '@/components/tools/PdfToImages';
+import ImagesToPdfGuide from '@/components/tools/ImagesToPdfGuide';
 
 const components: Record<string, ComponentType> = {
   'images-to-pdf': ImagesToPdf,
@@ -171,6 +172,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               ))}
             </div>
           </section>
+
+          {(slug === 'images-to-pdf' || slug === 'jpg-to-pdf') && <ImagesToPdfGuide />}
 
           <section style={{ marginTop: 44, maxWidth: 760 }}>
             <h2 style={{ fontSize: 21 }}>Common questions</h2>
