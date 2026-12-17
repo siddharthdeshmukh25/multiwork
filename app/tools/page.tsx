@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ToolCard from '@/components/ToolCard';
-import BannerAd from '@/components/BannerAd';
+import AdSlot from '@/components/AdSlot';
 import { tools } from '@/lib/tools';
 
 export const metadata: Metadata = {
@@ -68,13 +68,13 @@ export default function ToolsIndexPage() {
 
       <div className="wrap">
         <div className="ad-row">
-          <BannerAd slot="tools-index" />
+          <AdSlot slot="tools-index" />
         </div>
       </div>
 
       <div className="wrap">
         <div className="ad-row">
-          <BannerAd slot="tools-index-bottom" />
+          <AdSlot slot="tools-index-bottom" />
         </div>
       </div>
 

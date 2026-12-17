@@ -977,9 +977,6 @@
 .ad-row {
   margin-top: 36px;
 }
-.ad-row:not(:has(.ad-slot.is-filled, .adsbygoogle)) {
-  display: none;
-}
 .ad-section:not(:has(.ad-slot, .adsbygoogle)) {
   display: none;
 }

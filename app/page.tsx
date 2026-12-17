@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import Icon from '@/components/Icon';
 import ToolCard from '@/components/ToolCard';
-import BannerAd from '@/components/BannerAd';
+import AdSlot from '@/components/AdSlot';
 import AdSense from '@/components/AdSense';
 import { SITE_NAME, SITE_URL, tools } from '@/lib/tools';
 
@@ -126,7 +126,7 @@ export default function HomePage() {
 
       <section className="section ad-section">
         <div className="wrap">
-          <BannerAd slot="home" />
+          <AdSlot slot="home" />
           <AdSense slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME || ''} />
         </div>
       </section>
@@ -208,7 +208,7 @@ export default function HomePage() {
             ))}
           </div>
           <div className="ad-row">
-            <BannerAd slot="home-bottom" />
+            <AdSlot slot="home-bottom" />
           </div>
         </div>
       </section>

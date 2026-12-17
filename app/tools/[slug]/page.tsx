@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Icon from '@/components/Icon';
 import ToolCard from '@/components/ToolCard';
-import BannerAd from '@/components/BannerAd';
+import AdSlot from '@/components/AdSlot';
 import AdSense from '@/components/AdSense';
 import { SITE_NAME, SITE_URL, relatedTools, toolBySlug, tools } from '@/lib/tools';
 
@@ -169,7 +169,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           </p>
 
           <div className="ad-row">
-            <BannerAd slot={`tool-${tool.slug}`} />
+            <AdSlot slot={`tool-${tool.slug}`} />
             <AdSense slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT || ''} />
           </div>
 
@@ -211,7 +211,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           )}
 
           <div className="ad-row ad-row-bottom">
-            <BannerAd slot={`tool-${tool.slug}-bottom`} />
+            <AdSlot slot={`tool-${tool.slug}-bottom`} />
           </div>
         </div>
       </div>

@@ -63,7 +63,6 @@ export default function BannerAd({ slot }: { slot: string }) {
     const load = () => {
       if (loaded || !element.isConnected) return;
       loaded = true;
-      observer.disconnect();
       window.atOptions = {
         key: AD_KEY,
         format: 'iframe',
@@ -73,7 +72,7 @@ export default function BannerAd({ slot }: { slot: string }) {
       };
       const tag = document.createElement('script');
       tag.src = AD_SRC;
-      tag.async = true;
+      tag.async = false;
       tag.setAttribute('data-cfasync', 'false');
       element.appendChild(tag);
       poll = setInterval(checkFilled, 350);
@@ -83,15 +82,11 @@ export default function BannerAd({ slot }: { slot: string }) {
       }, 12000);
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) load();
-      },
-      { rootMargin: '250px' },
-    );
-    observer.observe(element);
+    // Load immediately once consented (do not wait for intersection, since
+    // collapsed/hidden rows would never intersect and ads would never load).
+    const t = setTimeout(load, 100);
     return () => {
-      observer.disconnect();
+      clearTimeout(t);
       if (poll) clearInterval(poll);
       if (stopPoll) clearTimeout(stopPoll);
     };
