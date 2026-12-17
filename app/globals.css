@@ -2262,3 +2262,27 @@ select:disabled {
     order: 0;
   }
 }
+
+/* --------------------------------------------------- 160x300 banner slot */
+
+.ad-slot.ad-slot-banner {
+  max-width: 160px;
+  min-height: 300px;
+  padding-top: 18px;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  align-items: flex-start;
+}
+
+.ad-slot-banner .ad-label {
+  top: 0;
+  left: 0;
+}
+
+.ad-slot-banner .ad-body {
+  width: 160px;
+  min-height: 270px;
+  align-items: flex-start;
+  overflow: hidden;
+}

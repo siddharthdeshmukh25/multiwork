@@ -69,6 +69,10 @@ export default function ToolsIndexPage() {
         <BannerAd slot="tools-index" />
       </div>
 
+      <div className="wrap" style={{ paddingBottom: 48 }}>
+        <BannerAd slot="tools-index-bottom" />
+      </div>
+
       <div className="wrap" style={{ paddingBottom: 64 }}>
         <div className="faq">
           <details>

@@ -210,6 +210,10 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               </section>
             </>
           )}
+
+          <div style={{ marginTop: 42 }}>
+            <BannerAd slot={`tool-${tool.slug}-bottom`} />
+          </div>
         </div>
       </div>
     </>

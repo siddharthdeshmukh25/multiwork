@@ -203,6 +203,9 @@ export default function HomePage() {
               </details>
             ))}
           </div>
+          <div style={{ marginTop: 40 }}>
+            <BannerAd slot="home-bottom" />
+          </div>
         </div>
       </section>
     </>
