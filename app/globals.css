@@ -2267,11 +2267,11 @@ select:disabled {
   }
 }
 
-/* --------------------------------------------------- 160x600 banner slot */
+/* --------------------------------------------------- 320x50 banner slot */
 
 .ad-slot.ad-slot-banner {
-  max-width: 160px;
-  min-height: 600px;
+  max-width: 320px;
+  min-height: 50px;
   padding-top: 18px;
   border: 0;
   background: transparent;
@@ -2285,8 +2285,8 @@ select:disabled {
 }
 
 .ad-slot-banner .ad-body {
-  width: 160px;
-  min-height: 600px;
+  width: 320px;
+  min-height: 50px;
   align-items: flex-start;
   overflow: hidden;
 }
