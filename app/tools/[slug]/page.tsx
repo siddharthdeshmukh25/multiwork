@@ -5,7 +5,6 @@ import { notFound } from 'next/navigation';
 import Icon from '@/components/Icon';
 import ToolCard from '@/components/ToolCard';
 import AdSlot from '@/components/AdSlot';
-import AdSense from '@/components/AdSense';
 import { SITE_NAME, SITE_URL, relatedTools, toolBySlug, tools } from '@/lib/tools';
 
 import ImagesToPdf from '@/components/tools/ImagesToPdf';
@@ -170,7 +169,6 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
           <div className="ad-row">
             <AdSlot slot={`tool-${tool.slug}`} />
-            <AdSense slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT || ''} />
           </div>
 
           {isImageGuide ? (

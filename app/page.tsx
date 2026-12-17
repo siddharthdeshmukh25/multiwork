@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import Icon from '@/components/Icon';
 import ToolCard from '@/components/ToolCard';
 import AdSlot from '@/components/AdSlot';
-import AdSense from '@/components/AdSense';
 import { SITE_NAME, SITE_URL, tools } from '@/lib/tools';
 
 export const metadata: Metadata = {
@@ -127,7 +126,6 @@ export default function HomePage() {
       <section className="section ad-section">
         <div className="wrap">
           <AdSlot slot="home" />
-          <AdSense slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME || ''} />
         </div>
       </section>
 

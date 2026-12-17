@@ -64,12 +64,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ServiceWorker />
         <ConsentMode />
         <CookieConsent />
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7174268794296112"
-          crossOrigin="anonymous"
-          strategy="lazyOnload"
-        />
         <Analytics />
       </body>
     </html>
