@@ -2037,3 +2037,11 @@ select:disabled {
 .guide-faq {
   margin-top: 4px;
 }
+
+.hero .tagline {
+  margin-top: 10px;
+  font-size: clamp(17px, 2vw, 20px);
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}

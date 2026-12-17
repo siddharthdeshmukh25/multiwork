@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: '%s | MultiWork',
   },
   description:
-    'Free online PDF tools: convert images to PDF, merge, split, rotate, extract pages, add page numbers or watermarks, and export PDF pages as images. Everything runs in your browser.',
+    'Free online PDF tools that run in your browser: merge, split and convert images to PDF online for free. No upload, no sign-up, no watermarks. Try them now.',
   applicationName: 'MultiWork',
   authors: [{ name: 'MultiWork' }],
   manifest: '/manifest.webmanifest',

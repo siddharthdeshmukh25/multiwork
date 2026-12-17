@@ -31,6 +31,10 @@ const faqs = [
     q: 'Can I use the output commercially?',
     a: 'Yes. The documents you create are yours, with no watermark and no attribution requirement.',
   },
+  {
+    q: 'Do I need to install anything or create an account?',
+    a: 'No. Open a tool page in any modern browser and it works straight away. There is no app to install, no email and no password.',
+  },
 ];
 
 export default function HomePage() {
@@ -68,7 +72,8 @@ export default function HomePage() {
       <section className="hero">
         <div className="wrap hero-inner">
           <span className="eyebrow">Free · No account · No uploads</span>
-          <h1>PDF work that never leaves your device.</h1>
+          <h1>Free online PDF tools that run in your browser</h1>
+          <p className="tagline">PDF work that never leaves your device.</p>
           <p className="lead">
             Ten focused tools for the jobs people actually do: photos into a document, reports
             merged, chapters split, pages numbered. Everything runs in your browser, so nothing is
@@ -100,7 +105,7 @@ export default function HomePage() {
         <div className="wrap">
           <div className="section-head">
             <div>
-              <h2>Tools</h2>
+              <h2>Free online PDF tools</h2>
               <p>Each tool has its own page, so you only load what you came for.</p>
             </div>
             <Link href="/tools" className="btn btn-outline">
@@ -126,7 +131,7 @@ export default function HomePage() {
         <div className="wrap">
           <div className="section-head">
             <div>
-              <h2>How it works</h2>
+              <h2>How MultiWork keeps your files private</h2>
               <p>Three steps, no account, no upload bar.</p>
             </div>
           </div>

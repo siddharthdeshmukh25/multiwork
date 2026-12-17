@@ -1,20 +1,32 @@
-import Link from 'next/link';
 import Icon from './Icon';
 import type { Tool } from '@/lib/tools';
 
+const anchors: Record<string, string> = {
+  'images-to-pdf': 'Convert images to PDF online',
+  'jpg-to-pdf': 'Convert JPG to PDF online',
+  'merge-pdf': 'Merge PDF online',
+  'split-pdf': 'Split PDF online',
+  'extract-pages': 'Extract PDF pages online',
+  'remove-pages': 'Remove PDF pages online',
+  'rotate-pdf': 'Rotate PDF online',
+  'page-numbers': 'Add page numbers to PDF online',
+  watermark: 'Add watermark to PDF online',
+  'pdf-to-images': 'Convert PDF to images online',
+};
+
 export default function ToolCard({ tool }: { tool: Tool }) {
   return (
-    <Link href={`/tools/${tool.slug}`} className="tool-card">
-      <span className="tool-icon">
+    <a href={`/tools/${tool.slug}`} className="tool-card">
+      <span className="tool-icon" aria-hidden="true">
         <Icon name={tool.icon} size={19} />
       </span>
       <div>
-        <h3>{tool.name}</h3>
+        <h3>{anchors[tool.slug] ?? tool.name}</h3>
         <p>{tool.short}</p>
       </div>
-      <span className="arrow">
+      <span className="arrow" aria-hidden="true">
         <Icon name="arrow" size={15} />
       </span>
-    </Link>
+    </a>
   );
 }
