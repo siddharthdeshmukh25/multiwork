@@ -3836,3 +3836,72 @@
     animation: none;
   }
 }
+/* ============================================= tool page FAQ cards (padding + spacing) */
+.faq:not(.faq-home) {
+  display: grid;
+  gap: 10px;
+  max-width: 820px;
+}
+.faq:not(.faq-home) details {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.faq:not(.faq-home) details:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 12px 26px -20px rgba(17, 24, 39, 0.35);
+}
+.faq:not(.faq-home) details[open] {
+  border-color: #c7d2fe;
+  box-shadow: 0 14px 30px -22px rgba(67, 56, 202, 0.4);
+}
+.faq:not(.faq-home) summary {
+  padding: 16px 18px;
+  align-items: center;
+  font-size: 15.2px;
+  line-height: 1.4;
+}
+.faq:not(.faq-home) summary::after {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #111827;
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+}
+.faq:not(.faq-home) details[open] summary::after {
+  content: "+";
+  transform: rotate(45deg);
+  background: #4338ca;
+  color: #fff;
+}
+.faq:not(.faq-home) details p {
+  margin: 0;
+  padding: 0 18px 16px;
+  font-size: 14.4px;
+  line-height: 1.65;
+  max-width: 72ch;
+}
+@media (max-width: 640px) {
+  .faq:not(.faq-home) {
+    gap: 8px;
+  }
+  .faq:not(.faq-home) summary {
+    padding: 14px;
+    font-size: 14.8px;
+  }
+  .faq:not(.faq-home) details p {
+    padding: 0 14px 14px;
+    font-size: 14px;
+  }
+}
