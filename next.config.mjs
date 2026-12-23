@@ -1,4 +1,25 @@
 /** @type {import('next').NextConfig} */
+const pdfApiOrigin = (() => {
+  const raw = process.env.NEXT_PUBLIC_PDF_API_URL || '';
+  try {
+    return raw ? new URL(raw).origin : '';
+  } catch {
+    return '';
+  }
+})();
+
+const connectSrc = [
+  "'self'",
+  'https://pagead2.googlesyndication.com',
+  'https://fundingchoicesmessages.google.com',
+  'https://*.adtrafficquality.google',
+  'https://bauval.org',
+  'https://*.bauval.org',
+  pdfApiOrigin,
+]
+  .filter(Boolean)
+  .join(' ');
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -18,7 +39,9 @@ const nextConfig = {
           {
             key: 'Content-Security-Policy',
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://quge5.com https://*.adtrafficquality.google https://bauval.org https://*.bauval.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self' https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://bauval.org https://*.bauval.org; frame-src 'self' blob: https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://bauval.org https://*.bauval.org; object-src 'none'; base-uri 'self';",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://quge5.com https://*.adtrafficquality.google https://bauval.org https://*.bauval.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.googleapis.com https://fonts.gstatic.com; connect-src " +
+              connectSrc +
+              "; frame-src 'self' blob: https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://bauval.org https://*.bauval.org; object-src 'none'; base-uri 'self';",
           },
         ],
       },

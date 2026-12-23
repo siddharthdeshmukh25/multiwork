@@ -23,6 +23,9 @@ from __future__ import annotations
 
 import io
 import os
+import shutil
+import subprocess
+import tempfile
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -136,6 +139,130 @@ async def merge(files: Annotated[list[UploadFile], File()]) -> Response:
     buffer = io.BytesIO()
     writer.write(buffer)
     return pdf_response(buffer, "merged.pdf")
+
+
+@app.post("/api/pdf-to-word")
+async def pdf_to_word(
+    file: Annotated[UploadFile, File()],
+    pages: Annotated[str, Form()] = "",
+) -> Response:
+    """Convert a PDF into an editable Word .docx.
+
+    `pages` accepts a list like "1,3-5" (in the order you want them). When it is
+    empty the whole PDF is converted. pdf2docx is used first; if it is missing,
+    the endpoint falls back to LibreOffice (`soffice`). Temporary files live in
+    a private temp folder that is removed as soon as the response is built.
+    """
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="The uploaded file is empty.")
+    if len(data) > MAX_BYTES:
+        raise HTTPException(status_code=413, detail="That file is larger than the upload limit.")
+
+    try:
+        reader = PdfReader(io.BytesIO(data))
+    except Exception:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail="That file is not a readable PDF.") from None
+
+    total = len(reader.pages)
+    if total == 0:
+        raise HTTPException(status_code=400, detail="That PDF has no pages.")
+
+    source_bytes = data
+    if pages.strip():
+        order: list[int] = []
+        for part in pages.split(","):
+            part = part.strip()
+            if not part:
+                continue
+            if "-" in part:
+                try:
+                    start, end = (int(piece) for piece in part.split("-", 1))
+                except ValueError:
+                    raise HTTPException(status_code=400, detail=f"\u201c{part}\u201d is not a page range.") from None
+                if start > end:
+                    start, end = end, start
+                order.extend(range(start, end + 1))
+            else:
+                try:
+                    order.append(int(part))
+                except ValueError:
+                    raise HTTPException(status_code=400, detail=f"\u201c{part}\u201d is not a page number.") from None
+        order = [number for number in order if 1 <= number <= total]
+        if not order:
+            raise HTTPException(status_code=400, detail=f"Choose pages between 1 and {total}.")
+        writer = PdfWriter()
+        for number in order:
+            writer.add_page(reader.pages[number - 1])
+        buffer = io.BytesIO()
+        writer.write(buffer)
+        source_bytes = buffer.getvalue()
+
+    stem = (file.filename or "document").rsplit(".", 1)[0] or "document"
+    docx_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+    # 1) pdf2docx builds a real .docx and keeps the page layout.
+    try:
+        from pdf2docx import Converter  # type: ignore
+    except ImportError:
+        Converter = None  # type: ignore[assignment]
+
+    if Converter is not None:
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf_path = os.path.join(tmp, "input.pdf")
+            docx_path = os.path.join(tmp, "output.docx")
+            with open(pdf_path, "wb") as handle:
+                handle.write(source_bytes)
+            converter = Converter(pdf_path)
+            try:
+                converter.convert(docx_path)
+            except Exception:  # noqa: BLE001
+                raise HTTPException(
+                    status_code=422,
+                    detail="The PDF could not be converted. Scanned PDFs without text need OCR.",
+                ) from None
+            finally:
+                converter.close()
+            if not os.path.exists(docx_path):
+                raise HTTPException(status_code=422, detail="The PDF could not be converted.")
+            with open(docx_path, "rb") as handle:
+                docx = handle.read()
+        return Response(
+            content=docx,
+            media_type=docx_type,
+            headers={"Content-Disposition": f'attachment; filename="{stem}.docx"'},
+        )
+
+    # 2) LibreOffice fallback (needs `soffice` or `libreoffice` on PATH).
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    if soffice:
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf_path = os.path.join(tmp, "input.pdf")
+            with open(pdf_path, "wb") as handle:
+                handle.write(source_bytes)
+            try:
+                subprocess.run(
+                    [soffice, "--headless", "--convert-to", "docx", "--outdir", tmp, pdf_path],
+                    check=True,
+                    timeout=180,
+                    capture_output=True,
+                )
+            except Exception:  # noqa: BLE001
+                raise HTTPException(status_code=500, detail="LibreOffice could not convert this PDF.") from None
+            out_path = os.path.join(tmp, "input.docx")
+            if os.path.exists(out_path):
+                with open(out_path, "rb") as handle:
+                    docx = handle.read()
+                return Response(
+                    content=docx,
+                    media_type=docx_type,
+                    headers={"Content-Disposition": f'attachment; filename="{stem}.docx"'},
+                )
+
+    raise HTTPException(
+        status_code=501,
+        detail="No PDF to Word converter is installed on the server. Install pdf2docx or LibreOffice.",
+    )
 
 
 @app.post("/api/pdf-to-images")

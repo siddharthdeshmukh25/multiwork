@@ -3905,3 +3905,40 @@
     font-size: 14px;
   }
 }
+/* ============================================= pdf-to-word playground */
+.pw-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 13px;
+  border: 1.5px solid #dbe4ff;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f5f8ff 0%, #faf7ff 100%);
+}
+.pw-mode strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e3a8a;
+}
+.pw-mode span {
+  font-size: 11.6px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.pw-stage .imgpdf-card {
+  cursor: pointer;
+}
+.pw-stage .imgpdf-card:not(.is-selected) .imgpdf-thumb {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+.pw-stage .imgpdf-card:not(.is-selected) .imgpdf-card-name {
+  color: var(--ink-3);
+}
+.pw-zoom {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.pw-stage .imgpdf-card:not(.is-selected) .pw-zoom {
+  background: rgba(107, 114, 128, 0.9);
+}

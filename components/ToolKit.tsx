@@ -180,12 +180,14 @@ export function ResultPanel({
   detail,
   onReset,
   resetLabel = 'Start over',
+  note,
 }: {
   blob: Blob;
   filename: string;
   detail?: string;
   onReset: () => void;
   resetLabel?: string;
+  note?: string;
 }) {
   const [url, setUrl] = useState('');
   const [pdfPages, setPdfPages] = useState<string[]>([]);
@@ -331,7 +333,7 @@ export function ResultPanel({
         </div>
 
         <p className="result-safe">
-          <Icon name="lock" size={13} /> Created on your device. Nothing was uploaded.
+          <Icon name="lock" size={13} /> {note ?? 'Created on your device. Nothing was uploaded.'}
         </p>
       </div>
 

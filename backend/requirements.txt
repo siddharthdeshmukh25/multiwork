@@ -2,5 +2,9 @@ fastapi==0.115.6
 uvicorn[standard]==0.34.0
 pypdf==5.1.0
 python-multipart==0.0.20
+# PDF to Word: builds a real .docx and keeps the page layout.
+pdf2docx==0.5.8
+# Lets the FastAPI app run under Hostinger's shared-hosting Passenger (WSGI).
+a2wsgi==1.10.7
 # Optional: only needed for /api/pdf-to-images
 # pymupdf==1.25.1
