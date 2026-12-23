@@ -3960,9 +3960,25 @@
   box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
 }
 .pw-upload-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 15px;
   font-weight: 600;
   color: #374151;
+}
+.pw-upload-spin {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid #c3c8cf;
+  border-top-color: #4b5563;
+  animation: pw-spin 0.8s linear infinite;
+}
+@keyframes pw-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 .pw-upload-bar {
   height: 10px;

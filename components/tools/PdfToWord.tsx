@@ -13,6 +13,8 @@ const STEPS_SERVER = ['Uploading the PDF', 'Reading the layout', 'Building the W
 const STEPS_LOCAL = ['Opening the PDF', 'Reading the text', 'Building the Word file', 'Saving the document'];
 
 const API_URL = (process.env.NEXT_PUBLIC_PDF_API_URL || '').replace(/\/$/, '');
+// Keep the loading screen visible for at least this long before the editor opens.
+const MIN_LOADING_MS = 2000;
 const MAINTENANCE_MESSAGE =
   'PDF to Word is under maintenance right now. The conversion server is not responding. Please try again in a few minutes.';
 
@@ -117,7 +119,11 @@ export default function PdfToWord() {
   const [file, setFile] = useState<File | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [serverPages, setServerPages] = useState(0);
-  const [upload, setUpload] = useState<{ active: boolean; percent: number }>({ active: false, percent: 0 });
+  const [upload, setUpload] = useState<{ active: boolean; percent: number; phase: 'uploading' | 'opening' }>({
+    active: false,
+    percent: 0,
+    phase: 'uploading',
+  });
   const [maint, setMaint] = useState<{ file: File } | null>(null);
   const [meta, setMeta] = useState<PreviewMeta | null>(null);
   const [excluded, setExcluded] = useState<Set<number>>(new Set());
@@ -145,10 +151,9 @@ export default function PdfToWord() {
     };
   }, [editorOpen]);
 
-  // Build page previews once the PDF is picked (and, with a server, uploaded).
+  // Build page previews while the PDF uploads, so the editor opens with images ready.
   useEffect(() => {
     if (!file) return;
-    if (API_URL && !token) return;
     const seq = ++previewSeq.current;
     (async () => {
       const info = await renderPdfPages(file, (update) => {
@@ -161,7 +166,7 @@ export default function PdfToWord() {
     return () => {
       previewSeq.current += 1;
     };
-  }, [file, token]);
+  }, [file]);
 
   const total = serverPages || meta?.total || 0;
   const pageNumbers = useMemo(() => {
@@ -189,18 +194,24 @@ export default function PdfToWord() {
     setToken(null);
     setServerPages(0);
     setFile(pdf);
-    setUpload({ active: true, percent: 0 });
+    const startedAt = Date.now();
+    setUpload({ active: true, percent: 0, phase: 'uploading' });
     try {
       const info = await uploadToServer(pdf, (percent) => {
-        if (uploadSeq.current === seq) setUpload({ active: true, percent });
+        if (uploadSeq.current === seq) setUpload({ active: true, percent, phase: 'uploading' });
       });
       if (uploadSeq.current !== seq) return;
-      setUpload({ active: false, percent: 100 });
+      // Upload is done: keep the loading page for at least MIN_LOADING_MS.
+      setUpload({ active: true, percent: 100, phase: 'opening' });
+      const remaining = MIN_LOADING_MS - (Date.now() - startedAt);
+      if (remaining > 0) await new Promise<void>((resolve) => setTimeout(resolve, remaining));
+      if (uploadSeq.current !== seq) return;
+      setUpload({ active: false, percent: 100, phase: 'uploading' });
       setServerPages(info.pages);
       setToken(info.token);
     } catch (thrown) {
       if (uploadSeq.current !== seq) return;
-      setUpload({ active: false, percent: 0 });
+      setUpload({ active: false, percent: 0, phase: 'uploading' });
       setFile(null);
       setToken(null);
       if (thrown instanceof MaintenanceError) {
@@ -273,7 +284,7 @@ export default function PdfToWord() {
     setFile(null);
     setToken(null);
     setServerPages(0);
-    setUpload({ active: false, percent: 0 });
+    setUpload({ active: false, percent: 0, phase: 'uploading' });
     setMaint(null);
     setMeta(null);
     setExcluded(new Set());
@@ -402,7 +413,16 @@ export default function PdfToWord() {
           <div className="select-screen">
             {uploading && file ? (
               <div className="pw-upload-card" role="status" aria-live="polite">
-                <span className="pw-upload-label">Uploading your PDF…</span>
+                <span className="pw-upload-label">
+                  {upload.phase === 'opening' ? (
+                    <>
+                      <span className="pw-upload-spin" aria-hidden="true" />
+                      Opening editor…
+                    </>
+                  ) : (
+                    'Uploading your PDF…'
+                  )}
+                </span>
                 <div
                   className="pw-upload-bar"
                   role="progressbar"
@@ -416,7 +436,11 @@ export default function PdfToWord() {
                 <span className="pw-upload-meta">
                   {file.name} · {formatBytes(file.size)} · {upload.percent}%
                 </span>
-                <span className="pw-upload-hint">Please wait. The editor opens as soon as the upload finishes.</span>
+                <span className="pw-upload-hint">
+                  {upload.phase === 'opening'
+                    ? 'Upload complete. Preparing your editable pages…'
+                    : 'Please wait. The editor opens after the upload finishes.'}
+                </span>
               </div>
             ) : maint ? (
               <div className="pw-maint" role="alert">
