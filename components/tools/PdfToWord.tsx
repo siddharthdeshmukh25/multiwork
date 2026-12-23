@@ -10,7 +10,7 @@ type PreviewMeta = { total: number; previews: string[]; loading?: boolean; error
 type ViewKey = 'grid' | 'list';
 
 const STEPS_SERVER = ['Uploading the PDF', 'Reading the layout', 'Building the Word file', 'Sending the document'];
-const STEPS_LOCAL = ['Opening the PDF', 'Reading the text', 'Building the Word file', 'Saving the document'];
+const STEPS_LOCAL = ['Opening the PDF', 'Reading text · OCR for scans', 'Building the Word file', 'Saving the document'];
 
 const API_URL = (process.env.NEXT_PUBLIC_PDF_API_URL || '').replace(/\/$/, '');
 // Keep the loading screen visible for at least this long before the editor opens.
@@ -100,6 +100,61 @@ async function renderPdfPages(
   } catch {
     return { total: 0, previews: [], error: true };
   }
+}
+
+// OCR pages with no text layer (scans) using tesseract.js and the local
+// language data in /public/tesseract, so nothing leaves the device.
+async function ocrScannedPages(
+  file: File,
+  pages: number[],
+  rotations: Record<number, number>,
+  onProgress: (done: number, total: number) => void,
+): Promise<Record<number, string>> {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+  const { createWorker } = await import('tesseract.js');
+  const data = new Uint8Array(await file.arrayBuffer());
+  const doc = await pdfjs.getDocument({ data }).promise;
+  let worker: Awaited<ReturnType<typeof createWorker>> | null = null;
+  const result: Record<number, string> = {};
+  try {
+    worker = await createWorker('eng', 1, {
+      workerPath: '/tesseract/worker.min.js',
+      corePath: '/tesseract',
+      langPath: '/tesseract',
+      workerBlobURL: false,
+      logger: () => {},
+    });
+    for (let index = 0; index < pages.length; index += 1) {
+      const pageNumber = pages[index];
+      const page = await doc.getPage(pageNumber);
+      const rotation = (((page.rotate || 0) + (rotations[pageNumber] || 0)) % 360 + 360) % 360;
+      const upright = page.getViewport({ scale: 1, rotation });
+      const scale = Math.max(1.5, Math.min(2.5, 2000 / Math.max(upright.width, upright.height, 1)));
+      const viewport = page.getViewport({ scale, rotation });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.floor(viewport.width));
+      canvas.height = Math.max(1, Math.floor(viewport.height));
+      const context = canvas.getContext('2d');
+      if (context) {
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: context, viewport }).promise;
+        const { data: ocr } = await worker.recognize(canvas);
+        // Join lines into paragraphs: blank lines split paragraphs.
+        result[pageNumber] = (ocr.text || '')
+          .split(/\r?\n\s*\r?\n/)
+          .map((block) => block.replace(/\s*\r?\n\s*/g, ' ').replace(/[ \t]+/g, ' ').trim())
+          .filter(Boolean)
+          .join('\n');
+      }
+      onProgress(index + 1, pages.length);
+    }
+  } finally {
+    if (worker) await worker.terminate();
+    await doc.destroy();
+  }
+  return result;
 }
 
 const ROTATE_LEFT = (
@@ -295,6 +350,56 @@ export default function PdfToWord() {
     setProgress(0);
   }
 
+  // Browser path: read the text layer, OCR pages that have none, build a .doc.
+  async function convertInBrowser(
+    pdf: File,
+    list: number[],
+    onProgress: (value: number) => void,
+  ): Promise<{ blob: Blob; name: string; detail: string }> {
+    const pages = await extractPdfLines(pdf);
+    const selected = list.map((n) => ({
+      number: n,
+      lines: (pages[n - 1]?.lines ?? []).map((line) => line.text),
+    }));
+    const needOcr = selected.filter((item) => item.lines.length === 0);
+    let ocrUsed = false;
+    if (needOcr.length > 0) {
+      ocrUsed = true;
+      onProgress(32);
+      const ocr = await ocrScannedPages(
+        pdf,
+        needOcr.map((item) => item.number),
+        rotations,
+        (done, count) => onProgress(32 + Math.round((done / count) * 46)),
+      );
+      for (const item of needOcr) {
+        item.lines = (ocr[item.number] || '')
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean);
+      }
+    }
+    if (!selected.some((item) => item.lines.length > 0)) {
+      throw new Error('No readable text was found on the selected pages, even after OCR.');
+    }
+    onProgress(82);
+    const title = escapeHtml(baseName(pdf.name));
+    const body = selected
+      .map((item, index) => {
+        const paragraphs = item.lines.map((line) => `<p>${escapeHtml(line)}</p>`).join('');
+        const pageBreak = index < selected.length - 1 ? ' style="page-break-after: always"' : '';
+        return `<div${pageBreak}>${paragraphs || '<p>&nbsp;</p>'}</div>`;
+      })
+      .join('');
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.5;color:#111827;margin:24px}p{margin:0 0 8pt 0}</style></head><body>${body}</body></html>`;
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+    return {
+      blob,
+      name: `${baseName(pdf.name)}.doc`,
+      detail: `${selected.length} page${selected.length === 1 ? '' : 's'}${ocrUsed ? ' · OCR used for scans' : ''} · editable DOC`,
+    };
+  }
+
   async function convert() {
     if (!file || busy) return;
     if (chosen.length === 0) {
@@ -335,6 +440,13 @@ export default function PdfToWord() {
           } catch {
             // keep the default message
           }
+          if (response.status === 422) {
+            // Scanned PDF: the server found no text. Use OCR in this browser.
+            const local = await convertInBrowser(file, chosen, (value) => setProgress(value));
+            setProgress(100);
+            setResult(local);
+            return;
+          }
           if (response.status >= 500 || response.status === 404 || response.status === 405) {
             throw new MaintenanceError();
           }
@@ -358,33 +470,12 @@ export default function PdfToWord() {
         return;
       }
 
-      const pages = await extractPdfLines(file);
-      const picked = chosen.map((n) => pages[n - 1]).filter(Boolean);
-      if (!picked.some((page) => page.lines.length > 0)) {
-        throw new Error('No selectable text was found. Scanned PDFs need OCR before converting.');
-      }
-      setProgress(55);
-      const title = escapeHtml(baseName(file.name));
-      const body = picked
-        .map((page, index) => {
-          const paragraphs = page.lines
-            .map((line) => `<p>${escapeHtml(line.text)}</p>`)
-            .join('');
-          const pageBreak = index < picked.length - 1 ? ' style="page-break-after: always"' : '';
-          return `<div${pageBreak}>${paragraphs || '<p>&nbsp;</p>'}</div>`;
-        })
-        .join('');
-      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.5;color:#111827;margin:24px}p{margin:0 0 8pt 0}</style></head><body>${body}</body></html>`;
-      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const local = await convertInBrowser(file, chosen, (value) => setProgress(value));
       // Keep the progress sheet on screen briefly so the steps stay readable.
       const wait = Math.max(0, 1200 - (Date.now() - startedAt));
       if (wait > 0) await new Promise<void>((resolve) => setTimeout(resolve, wait));
       setProgress(100);
-      setResult({
-        blob,
-        name: `${baseName(file.name)}.doc`,
-        detail: `${picked.length} page${picked.length === 1 ? '' : 's'} · editable DOC`,
-      });
+      setResult(local);
     } catch (thrown) {
       if (thrown instanceof MaintenanceError) setError(MAINTENANCE_MESSAGE);
       else setError(thrown instanceof Error ? thrown.message : 'The PDF could not be converted.');
@@ -821,11 +912,11 @@ export default function PdfToWord() {
                     </label>
 
                     <div className="pw-mode">
-                      <strong>{API_URL ? 'High fidelity · .docx' : 'Fast · editable .doc'}</strong>
+                      <strong>{API_URL ? 'High fidelity · .docx' : 'In this browser · OCR ready'}</strong>
                       <span>
                         {API_URL
-                          ? 'The PDF is already uploaded. Convert builds the Word file from the stored copy, then deletes it.'
-                          : 'Text is read and the Word file is built in this browser. Nothing is uploaded.'}
+                          ? 'The PDF is already uploaded. Convert builds the Word file from the stored copy, then deletes it. Scanned pages use OCR.'
+                          : 'Text is read on this device. Scanned pages are read with OCR, then the Word file is built here. Nothing is uploaded.'}
                       </span>
                     </div>
 
@@ -869,8 +960,8 @@ export default function PdfToWord() {
         steps={API_URL ? STEPS_SERVER : STEPS_LOCAL}
         note={
           API_URL
-            ? 'The uploaded copy is used for this job only and is deleted right after.'
-            : 'Files are processed on this device. Nothing is uploaded or stored.'
+            ? 'The uploaded copy is used for this job only and is deleted right after. Scanned pages use OCR.'
+            : 'Files are processed on this device, including OCR. Nothing is uploaded or stored.'
         }
       />
     </>
