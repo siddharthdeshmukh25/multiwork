@@ -192,7 +192,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               {slug === 'merge-pdf' && <MergePdfArticle />}
               {slug === 'pdf-to-word' && <PdfToWordArticle />}
 
-              <ToolShowcase tool={tool} />
+              {slug !== 'pdf-to-word' && <ToolShowcase tool={tool} />}
 
               <section style={{ marginTop: 44, maxWidth: 760 }}>
                 <h2 style={{ fontSize: 21 }}>Common questions</h2>
