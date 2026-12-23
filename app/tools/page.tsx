@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ToolCard from '@/components/ToolCard';
-import AdSlot from '@/components/AdSlot';
+import ToolAdLayout from '@/components/ToolAdLayout';
 import { tools } from '@/lib/tools';
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export default function ToolsIndexPage() {
   const pdfTools = tools.filter((tool) => tool.kind === 'pdf');
 
   return (
-    <>
+    <ToolAdLayout slug="tools">
       <div className="wrap">
         <div className="crumbs">
           <Link href="/">Home</Link>
@@ -66,18 +66,6 @@ export default function ToolsIndexPage() {
         </div>
       </div>
 
-      <div className="wrap">
-        <div className="ad-row">
-          <AdSlot slot="tools-index" />
-        </div>
-      </div>
-
-      <div className="wrap">
-        <div className="ad-row">
-          <AdSlot slot="tools-index-bottom" />
-        </div>
-      </div>
-
       <div className="wrap" style={{ paddingBottom: 64 }}>
         <div className="faq">
           <details>
@@ -96,6 +84,6 @@ export default function ToolsIndexPage() {
           </details>
         </div>
       </div>
-    </>
+    </ToolAdLayout>
   );
 }

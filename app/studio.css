@@ -2811,3 +2811,168 @@
     padding: 12px;
   }
 }
+/* ============================================= merge-pdf editor canvas */
+.studio-canvas.merge-stage .imgpdf-grid:not(.is-list) .imgpdf-thumb-wrap {
+  aspect-ratio: 4 / 3;
+}
+.merge-modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.merge-modes .studio-tool-btn.is-active {
+  background: #111827;
+  border-color: #111827;
+  color: #fff;
+}
+.merge-thumb-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #9ca3af;
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.2;
+}
+.merge-thumb-fallback strong {
+  font-size: 16px;
+  color: #6b7280;
+}
+.merge-card-meta {
+  margin: -4px 0 10px;
+  padding: 0 4px;
+  font-size: 11.2px;
+  color: var(--ink-3);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studio-canvas .imgpdf-grid.is-list .merge-card-meta {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  flex: none;
+  font-size: 12px;
+}
+.studio-canvas .imgpdf-grid.is-list .merge-card-actions {
+  margin-left: 4px;
+}
+.merge-page-card {
+  cursor: default;
+}
+.merge-pages .imgpdf-card-name {
+  font-size: 11.4px;
+}
+.merge-order {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 190px;
+  overflow-y: auto;
+}
+.merge-order li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fafafa;
+  font-size: 12.4px;
+  color: var(--ink);
+}
+.merge-order li.is-active {
+  border-color: #111827;
+  background: #fff;
+}
+.merge-order-num {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #111827;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+.merge-order-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.merge-order-pages {
+  flex: none;
+  font-size: 11.4px;
+  color: var(--ink-3);
+}
+.merge-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.merge-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 11px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fafafa;
+}
+.merge-stats strong {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.merge-stats span {
+  font-size: 11.4px;
+  color: var(--ink-3);
+}
+@media (max-width: 860px) {
+  .merge-stage .merge-card-actions button:nth-child(3) {
+    display: grid;
+  }
+  .merge-modes .studio-tool-btn span {
+    display: inline;
+  }
+}
+/* merge card actions sit in a tidy row under the file meta */
+.studio-canvas.merge-stage .imgpdf-card-actions {
+  position: static;
+  margin: 0 0 10px;
+  padding: 0;
+  gap: 6px;
+  justify-content: center;
+  opacity: 1;
+  transform: none;
+  background: none;
+}
+.studio-canvas.merge-stage .imgpdf-grid.is-list .imgpdf-card-actions {
+  margin: 0 0 0 auto;
+  padding: 0;
+}
+.studio-canvas.merge-stage .imgpdf-card-actions button {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}
+.studio-canvas.merge-stage .imgpdf-card-actions button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+@media (max-width: 860px) {
+  .studio-canvas.merge-stage .imgpdf-card-actions button:nth-child(3) {
+    display: grid;
+  }
+}

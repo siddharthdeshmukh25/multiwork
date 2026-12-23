@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Icon from '@/components/Icon';
 import ToolCard from '@/components/ToolCard';
-import AdSlot from '@/components/AdSlot';
 import ToolAdLayout from '@/components/ToolAdLayout';
 import { SITE_NAME, SITE_URL, relatedTools, toolBySlug, tools } from '@/lib/tools';
 
@@ -181,19 +180,11 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             Processed on your device. No upload, no account, no watermark.
           </p>
 
-          <div className="ad-row ad-row-hero">
-            <AdSlot slot={`tool-${tool.slug}`} variant="hero" />
-          </div>
-
           {isImageGuide ? (
             <ImagesToPdfGuide slug={slug} />
           ) : (
             <>
               <ToolShowcase tool={tool} />
-
-              <div className="ad-row">
-                <AdSlot slot={`tool-${tool.slug}-mid1`} />
-              </div>
 
               <section style={{ marginTop: 44, maxWidth: 760 }}>
                 <h2 style={{ fontSize: 21 }}>Common questions</h2>
@@ -224,15 +215,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                 </div>
               </section>
 
-              <div className="ad-row">
-                <AdSlot slot={`tool-${tool.slug}-mid2`} />
-              </div>
             </>
           )}
-
-          <div className="ad-row ad-row-bottom">
-            <AdSlot slot={`tool-${tool.slug}-bottom`} />
-          </div>
 
         </div>
       </div>

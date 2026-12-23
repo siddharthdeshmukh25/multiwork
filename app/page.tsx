@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import Icon from '@/components/Icon';
 import ToolCard from '@/components/ToolCard';
-import AdSlot from '@/components/AdSlot';
+import ToolAdLayout from '@/components/ToolAdLayout';
 import { SITE_NAME, SITE_URL, tools } from '@/lib/tools';
 
 export const metadata: Metadata = {
@@ -69,7 +69,7 @@ export default function HomePage() {
   };
 
   return (
-    <>
+    <ToolAdLayout slug="home">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <section className="hero">
@@ -201,11 +201,8 @@ export default function HomePage() {
               </details>
             ))}
           </div>
-          <div className="ad-row">
-            <AdSlot slot="home-bottom" />
-          </div>
         </div>
       </section>
-    </>
+    </ToolAdLayout>
   );
 }

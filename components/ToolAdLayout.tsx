@@ -1,12 +1,9 @@
 import type { ReactNode } from 'react';
 import AdSlot from '@/components/AdSlot';
-import MobileAnchorAd from '@/components/MobileAnchorAd';
 
 /**
- * Reusable ad wrapper for every tool page.
- * - Desktop (wide screens): slim sticky side rails.
- * - Mobile: fixed bottom anchor ad with a close button.
- * In-page slots are placed by the page itself.
+ * Page ad wrapper — only two vertical banners (left and right rails) on wide
+ * screens. No in-page banners and no mobile anchor, so editors stay ad-free.
  */
 export default function ToolAdLayout({ slug, children }: { slug: string; children: ReactNode }) {
   return (
@@ -17,10 +14,7 @@ export default function ToolAdLayout({ slug, children }: { slug: string; childre
       <aside className="ad-rail ad-rail-right" aria-label="Advertisement">
         <AdSlot slot={`rail-right-${slug}`} variant="rail" />
       </aside>
-
       {children}
-
-      <MobileAnchorAd slug={slug} />
     </>
   );
 }
