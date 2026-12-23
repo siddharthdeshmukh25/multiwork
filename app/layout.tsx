@@ -24,6 +24,11 @@ export const metadata: Metadata = {
   authors: [{ name: 'MultiWork' }],
   manifest: '/manifest.webmanifest',
   robots: { index: true, follow: true },
+  // Set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to the content value from
+  // Google Search Console (Settings -> Ownership verification -> HTML tag).
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+  },
   icons: {
     icon: [{ url: '/logo-512.png', sizes: '512x512', type: 'image/png' }],
     apple: [{ url: '/logo-512.png', sizes: '512x512' }],

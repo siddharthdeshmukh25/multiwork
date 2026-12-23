@@ -24,7 +24,9 @@ import ExcelToPdf from '@/components/tools/ExcelToPdf';
 import PdfToExcel from '@/components/tools/PdfToExcel';
 import ImagesToPdfGuide from '@/components/tools/ImagesToPdfGuide';
 import MergePdfArticle from '@/components/tools/MergePdfArticle';
+import PdfToWordArticle from '@/components/tools/PdfToWordArticle';
 import ToolShowcase from '@/components/ToolShowcase';
+import ToolShare from '@/components/ToolShare';
 
 const components: Record<string, ComponentType> = {
   'images-to-pdf': ImagesToPdf,
@@ -181,11 +183,14 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             Processed on your device. No upload, no account, no watermark.
           </p>
 
+          <ToolShare title={tool.title} url={`${SITE_URL}/tools/${tool.slug}`} />
+
           {isImageGuide ? (
             <ImagesToPdfGuide slug={slug} />
           ) : (
             <>
               {slug === 'merge-pdf' && <MergePdfArticle />}
+              {slug === 'pdf-to-word' && <PdfToWordArticle />}
 
               <ToolShowcase tool={tool} />
 

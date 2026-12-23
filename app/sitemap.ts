@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { SITE_URL, tools } from '@/lib/tools';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const updated = new Date('2026-12-17');
+  const updated = new Date('2026-12-23');
 
   const pages: MetadataRoute.Sitemap = [
     { url: SITE_URL, lastModified: updated, changeFrequency: 'weekly', priority: 1 },

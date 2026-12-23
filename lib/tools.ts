@@ -13,7 +13,7 @@ export type Tool = {
   icon: IconName;
   kind: 'image' | 'pdf' | 'image+pdf';
   accepts: string;
-  steps: [string, string, string];
+  steps: string[];
   faq: { q: string; a: string }[];
   popular?: boolean;
 };
@@ -650,10 +650,10 @@ export const tools: Tool[] = [
     short: 'Turn PDF files into editable Word documents.',
     heading: 'Convert PDF to Word',
     intro:
-      'Upload a PDF and get an editable Word document. Text is extracted page by page and opens in Word, Google Docs or any editor.',
-    title: 'PDF to Word — Free Editable DOC Converter',
+      'Pick a PDF and get an editable Word document. Choose the pages you need, rotate sideways scans, and let OCR read scanned pages in your browser. Opens in Word, Google Docs or any editor.',
+    title: 'PDF to Word — Free Editable DOCX Converter with OCR',
     description:
-      'Convert PDF text into an editable Word document you can open in Word, Google Docs or any editor. Free, private, no upload and no watermark.',
+      'Convert PDF to Word free online. Pick pages, rotate scans and read scanned PDFs with OCR to get an editable Word file for Word or Google Docs. No sign-up, no watermark.',
     keywords: [
       'pdf to word',
       'pdf to doc',
@@ -663,19 +663,29 @@ export const tools: Tool[] = [
       'pdf to editable word',
       'pdf to word free',
       'pdf to word online',
+      'scanned pdf to word',
+      'ocr pdf to word',
+      'pdf ocr converter',
+      'edit pdf in word',
+      'pdf to word without email',
+      'convert scanned pdf to editable word',
     ],
     icon: 'word',
     kind: 'pdf',
     accepts: 'application/pdf',
     steps: [
-      'Choose the PDF you want to convert to Word.',
-      'Click Convert to Word to extract the text page by page.',
-      'Download the .doc file and edit it in Word or Google Docs.',
+      'Choose the PDF you want to convert to Word and wait for the page previews.',
+      'Tap a page to skip or include it, and use the rotate buttons to turn sideways page images upright.',
+      'Click Convert to Word. Text pages are copied and scanned pages are read with OCR in your browser.',
+      'Download the Word file and edit it in Microsoft Word, Google Docs or any other editor.',
     ],
     faq: [
-      { q: 'Is PDF to Word free?', a: 'Yes. It is free with no account, no watermark and no daily limit.' },
-      { q: 'Are my PDFs uploaded?', a: 'No. The PDF is read inside your browser, so nothing is sent to a server.' },
-      { q: 'Can I edit scanned PDFs?', a: 'Scanned PDFs have no selectable text. This tool needs a PDF with text and will tell you when none is found.' },
+      { q: 'Is PDF to Word free?', a: 'Yes. It is free with no account, no watermark and no daily limit. You can convert as many PDFs as you like.' },
+      { q: 'Are my PDFs uploaded?', a: 'When the tool runs in browser mode, the PDF is read inside your browser and nothing is sent to a server. If the conversion server is enabled, the PDF is uploaded only for the job, kept in memory briefly and deleted right after the Word file is sent back.' },
+      { q: 'Can I convert a scanned PDF to Word?', a: 'Yes. Scanned pages have no text layer, so OCR reads the words inside the page image and puts them into the Word file. Clear, straight scans read best, and OCR takes a few seconds per page.' },
+      { q: 'How do I edit a PDF in Word?', a: 'Convert the PDF to Word first, open the downloaded file in Word or Google Docs, and change any text you like. Then save it as a .docx file or export it back to PDF.' },
+      { q: 'Does OCR work for Hindi or other languages?', a: 'OCR is set up for English pages right now. Other languages need extra language data, so English scans give the best results.' },
+      { q: 'Will the Word file have a watermark?', a: 'No. The Word file is clean, with no watermark, no logo and no extra page added.' },
     ],
   },
   {

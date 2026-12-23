@@ -96,6 +96,15 @@ function glyph(slug: string) {
           <circle cx="15.5" cy="15" r="1.2" {...common} />
         </g>
       );
+    case 'pdf-to-word':
+      return (
+        <g>
+          <path d="M5 3h9l5 5v13H5z" {...common} />
+          <path d="M14 3v5h5" {...common} />
+          <path d="M8 12l1.6 4 1.6-3 1.6 3 1.6-4" {...common} />
+          <path d="M8 19h8" {...common} />
+        </g>
+      );
     default:
       return <rect x="4" y="4" width="16" height="16" rx="3" {...common} />;
   }
