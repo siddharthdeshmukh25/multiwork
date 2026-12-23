@@ -3905,6 +3905,7 @@
     font-size: 14px;
   }
 }
+
 /* ============================================= pdf-to-word playground */
 .pw-mode {
   display: flex;
@@ -3941,4 +3942,160 @@
 }
 .pw-stage .imgpdf-card:not(.is-selected) .pw-zoom {
   background: rgba(107, 114, 128, 0.9);
+}
+.pw-rot {
+  transition: transform 0.22s ease;
+}
+
+/* Upload progress card (gray loading bar on the select screen) */
+.pw-upload-card {
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px 24px;
+  border: 1.5px solid #e2e5ea;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f3f4f6 0%, #eceef1 100%);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
+}
+.pw-upload-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #374151;
+}
+.pw-upload-bar {
+  height: 10px;
+  width: 100%;
+  border-radius: 99px;
+  background: #d6d9de;
+  overflow: hidden;
+}
+.pw-upload-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #9aa1ab 0%, #6b7280 100%);
+  transition: width 0.2s ease;
+}
+.pw-upload-meta {
+  font-size: 12.5px;
+  color: #4b5563;
+  word-break: break-word;
+}
+.pw-upload-hint {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.45;
+}
+
+/* Maintenance card (server down) */
+.pw-maint {
+  width: min(100%, 480px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 24px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f3f4f6 0%, #eceef1 100%);
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
+}
+.pw-maint-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fde8e8;
+  color: #b91c1c;
+  margin-bottom: 2px;
+}
+.pw-maint h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+}
+.pw-maint p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4b5563;
+  max-width: 360px;
+}
+.pw-maint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Per-page image edit buttons */
+.pw-edit-btns {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 4px;
+  z-index: 3;
+}
+.pw-edit-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1f2937;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.pw-edit-btn:hover {
+  background: #1d4ed8;
+  color: #fff;
+}
+.pw-edit-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pw-rot-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(29, 78, 216, 0.92);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.pw-stage .pw-edit-btns {
+  top: 8px;
+  right: 8px;
+}
+.pw-rotate-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+  font-size: 11.8px;
+  line-height: 1.45;
+}
+@media (max-width: 640px) {
+  .pw-edit-btn {
+    width: 30px;
+    height: 30px;
+  }
 }

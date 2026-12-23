@@ -24,19 +24,27 @@ Open <http://127.0.0.1:8000/docs> for the interactive API reference.
 | Method | Path                  | Body                                    | Returns                  |
 | ------ | --------------------- | --------------------------------------- | ------------------------ |
 | GET    | `/health`             | —                                       | `{"status":"ok"}`        |
-| POST   | `/api/pdf-to-word`    | `file`, `pages` (optional, "1,3-5")      | editable `.docx`         |
+| POST   | `/api/pdf-upload`     | `file`                                  | `{token, pages, name}`   |
+| POST   | `/api/pdf-to-word`    | `token` or `file`, `pages`, `rotations` | editable `.docx`         |
 | POST   | `/api/merge`          | `files[]` (2+ PDFs)                     | merged PDF               |
 | POST   | `/api/compress`       | `file`                                  | compressed PDF           |
 | POST   | `/api/protect`        | `file`, `password`                      | encrypted PDF            |
 | POST   | `/api/unlock`         | `file`, `password`                      | decrypted PDF            |
 | POST   | `/api/pdf-to-images`  | `file`, `dpi`, `fmt`                    | first page as image      |
 
+- PDF to Word flow on the site: the picked PDF goes to `/api/pdf-upload`
+  first (the site shows a gray upload bar). The upload is kept in RAM for 15
+  minutes and is deleted right after a successful conversion. If this call
+  fails the site shows an "under maintenance" card and does not open the editor.
 - `/api/pdf-to-word` uses **pdf2docx** first (layout kept, real `.docx`). If
   pdf2docx is missing it falls back to **LibreOffice** (`soffice --headless`).
   `pages` selects pages in the order you send them, for example `1,3-5`.
+  `rotations` is a JSON map like `{"2":90}` (clockwise degrees). pdf2docx
+  skips rotated text, so rotated pages are rendered upright and placed in the
+  `.docx` as a picture of that page; other pages keep editable text.
 - The PDF to Word button on the site switches to this server when
   `NEXT_PUBLIC_PDF_API_URL` is set. Without it, the site converts in the browser
-  to `.doc`.
+  to `.doc` (no upload).
 - `/api/pdf-to-images` needs the optional `pymupdf` dependency.
 
 ## Deploying on Hostinger
@@ -92,6 +100,10 @@ policy. Then open PDF to Word on the site: the editor shows the chosen pages and
 ## Notes
 
 - `MAX_UPLOAD_MB` (default `80`) caps a single upload.
+- `UPLOAD_TTL_SECONDS` (default `900`) sets how long a PDF-to-Word upload
+  waits in memory before it expires; at most 24 uploads are kept at once.
+- If the server runs several workers, keep it at one worker (or add sticky
+  sessions), because upload tokens live in that worker's memory.
 - `ALLOWED_ORIGINS` is a comma-separated list; default is `*` for local testing.
 - No database is used on purpose: storing other people's documents creates a
   retention and deletion obligation that a converter does not need.

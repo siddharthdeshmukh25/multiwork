@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
 import { Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
-import { baseName, withInstantFrames } from '@/lib/pdf';
+import { baseName, formatBytes, withInstantFrames } from '@/lib/pdf';
 import { escapeHtml, extractPdfLines } from '@/lib/office';
 
 type PreviewMeta = { total: number; previews: string[]; loading?: boolean; error?: boolean };
@@ -13,6 +13,53 @@ const STEPS_SERVER = ['Uploading the PDF', 'Reading the layout', 'Building the W
 const STEPS_LOCAL = ['Opening the PDF', 'Reading the text', 'Building the Word file', 'Saving the document'];
 
 const API_URL = (process.env.NEXT_PUBLIC_PDF_API_URL || '').replace(/\/$/, '');
+const MAINTENANCE_MESSAGE =
+  'PDF to Word is under maintenance right now. The conversion server is not responding. Please try again in a few minutes.';
+
+class MaintenanceError extends Error {
+  constructor() {
+    super(MAINTENANCE_MESSAGE);
+  }
+}
+
+function uploadToServer(
+  pdf: File,
+  onProgress: (percent: number) => void,
+): Promise<{ token: string; pages: number }> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_URL}/api/pdf-upload`);
+    xhr.timeout = 120000;
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) {
+        onProgress(Math.min(95, Math.round((event.loaded / event.total) * 95)));
+      }
+    };
+    xhr.onload = () => {
+      let data: { token?: string; pages?: number; detail?: string } = {};
+      try {
+        data = JSON.parse(xhr.responseText) as typeof data;
+      } catch {
+        // not JSON
+      }
+      if (xhr.status >= 200 && xhr.status < 300 && data.token) {
+        onProgress(100);
+        resolve({ token: data.token, pages: Number(data.pages) || 0 });
+        return;
+      }
+      if (xhr.status >= 500 || xhr.status === 404 || xhr.status === 405) {
+        reject(new MaintenanceError());
+        return;
+      }
+      reject(new Error(data.detail || 'The PDF could not be uploaded.'));
+    };
+    xhr.onerror = () => reject(new MaintenanceError());
+    xhr.ontimeout = () => reject(new MaintenanceError());
+    const form = new FormData();
+    form.append('file', pdf);
+    xhr.send(form);
+  });
+}
 
 async function renderPdfPages(
   file: File,
@@ -53,10 +100,28 @@ async function renderPdfPages(
   }
 }
 
+const ROTATE_LEFT = (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 5v5h5" />
+    <path d="M4.5 10a8 8 0 1 1 2 8" />
+  </svg>
+);
+const ROTATE_RIGHT = (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 5v5h-5" />
+    <path d="M19.5 10a8 8 0 1 0-2 8" />
+  </svg>
+);
+
 export default function PdfToWord() {
   const [file, setFile] = useState<File | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [serverPages, setServerPages] = useState(0);
+  const [upload, setUpload] = useState<{ active: boolean; percent: number }>({ active: false, percent: 0 });
+  const [maint, setMaint] = useState<{ file: File } | null>(null);
   const [meta, setMeta] = useState<PreviewMeta | null>(null);
   const [excluded, setExcluded] = useState<Set<number>>(new Set());
+  const [rotations, setRotations] = useState<Record<number, number>>({});
   const [reverse, setReverse] = useState(false);
   const [view, setView] = useState<ViewKey>('grid');
   const [dragging, setDragging] = useState(false);
@@ -66,9 +131,10 @@ export default function PdfToWord() {
   const [result, setResult] = useState<{ blob: Blob; name: string; detail: string } | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const inFlight = useRef(false);
+  const uploadSeq = useRef(0);
+  const previewSeq = useRef(0);
 
-  const editorOpen = file !== null || result !== null;
+  const editorOpen = (file !== null && (!API_URL || token !== null)) || result !== null;
 
   useEffect(() => {
     if (!editorOpen) return;
@@ -79,23 +145,25 @@ export default function PdfToWord() {
     };
   }, [editorOpen]);
 
-  // Build page previews once the PDF is picked.
+  // Build page previews once the PDF is picked (and, with a server, uploaded).
   useEffect(() => {
-    if (!file || meta || inFlight.current) return;
-    inFlight.current = true;
+    if (!file) return;
+    if (API_URL && !token) return;
+    const seq = ++previewSeq.current;
     (async () => {
       const info = await renderPdfPages(file, (update) => {
-        setMeta((previous) => {
-          if (previous && !previous.loading) return previous;
-          return { ...update, loading: true };
-        });
+        if (previewSeq.current !== seq) return;
+        setMeta((previous) => (previous && !previous.loading ? previous : { ...update, loading: true }));
       });
-      inFlight.current = false;
+      if (previewSeq.current !== seq) return;
       setMeta((previous) => (previous && !previous.loading ? previous : info));
     })();
-  }, [file, meta]);
+    return () => {
+      previewSeq.current += 1;
+    };
+  }, [file, token]);
 
-  const total = meta?.total ?? 0;
+  const total = serverPages || meta?.total || 0;
   const pageNumbers = useMemo(() => {
     const list: number[] = [];
     for (let n = 1; n <= total; n += 1) list.push(n);
@@ -109,6 +177,40 @@ export default function PdfToWord() {
 
   const preparing = Boolean(meta?.loading) || (!meta && Boolean(file));
 
+  async function startUpload(pdf: File) {
+    const seq = ++uploadSeq.current;
+    setError('');
+    setMaint(null);
+    setResult(null);
+    setMeta(null);
+    setExcluded(new Set());
+    setRotations({});
+    setReverse(false);
+    setToken(null);
+    setServerPages(0);
+    setFile(pdf);
+    setUpload({ active: true, percent: 0 });
+    try {
+      const info = await uploadToServer(pdf, (percent) => {
+        if (uploadSeq.current === seq) setUpload({ active: true, percent });
+      });
+      if (uploadSeq.current !== seq) return;
+      setUpload({ active: false, percent: 100 });
+      setServerPages(info.pages);
+      setToken(info.token);
+    } catch (thrown) {
+      if (uploadSeq.current !== seq) return;
+      setUpload({ active: false, percent: 0 });
+      setFile(null);
+      setToken(null);
+      if (thrown instanceof MaintenanceError) {
+        setMaint({ file: pdf });
+        return;
+      }
+      setError(thrown instanceof Error ? thrown.message : 'The PDF could not be uploaded.');
+    }
+  }
+
   function pickFile(files: File[]) {
     const pdf = files.find(
       (item) => item.type === 'application/pdf' || item.name.toLowerCase().endsWith('.pdf'),
@@ -117,11 +219,19 @@ export default function PdfToWord() {
       setError('Please choose a PDF file.');
       return;
     }
+    if (API_URL) {
+      void startUpload(pdf);
+      return;
+    }
     setError('');
+    setMaint(null);
     setResult(null);
     setMeta(null);
     setExcluded(new Set());
+    setRotations({});
     setReverse(false);
+    setToken(null);
+    setServerPages(0);
     setFile(pdf);
   }
 
@@ -136,6 +246,18 @@ export default function PdfToWord() {
     setResult(null);
   }
 
+  function rotatePage(page: number, delta: number) {
+    if (busy) return;
+    setRotations((previous) => {
+      const next = { ...previous };
+      const value = ((next[page] || 0) + delta + 360) % 360;
+      if (value === 0) delete next[page];
+      else next[page] = value;
+      return next;
+    });
+    setResult(null);
+  }
+
   function selectAll() {
     setExcluded(new Set());
     setResult(null);
@@ -144,6 +266,22 @@ export default function PdfToWord() {
   function clearSelection() {
     setExcluded(new Set(pageNumbers));
     setResult(null);
+  }
+
+  function reset() {
+    uploadSeq.current += 1;
+    setFile(null);
+    setToken(null);
+    setServerPages(0);
+    setUpload({ active: false, percent: 0 });
+    setMaint(null);
+    setMeta(null);
+    setExcluded(new Set());
+    setRotations({});
+    setReverse(false);
+    setResult(null);
+    setError('');
+    setProgress(0);
   }
 
   async function convert() {
@@ -160,11 +298,24 @@ export default function PdfToWord() {
 
     try {
       if (API_URL) {
+        if (!token) throw new MaintenanceError();
         const form = new FormData();
-        form.append('file', file);
+        form.append('token', token);
         form.append('pages', chosen.join(','));
+        const cleanRotations: Record<string, number> = {};
+        for (const [key, value] of Object.entries(rotations)) {
+          if (value % 360 !== 0) cleanRotations[key] = value % 360;
+        }
+        if (Object.keys(cleanRotations).length > 0) {
+          form.append('rotations', JSON.stringify(cleanRotations));
+        }
         setProgress(22);
-        const response = await fetch(`${API_URL}/api/pdf-to-word`, { method: 'POST', body: form });
+        let response: Response;
+        try {
+          response = await fetch(`${API_URL}/api/pdf-to-word`, { method: 'POST', body: form });
+        } catch {
+          throw new MaintenanceError();
+        }
         if (!response.ok) {
           let detail = 'The conversion server could not convert this PDF.';
           try {
@@ -173,14 +324,25 @@ export default function PdfToWord() {
           } catch {
             // keep the default message
           }
+          if (response.status >= 500 || response.status === 404 || response.status === 405) {
+            throw new MaintenanceError();
+          }
+          if (response.status === 410) {
+            // The stored upload expired (or was already used): upload again.
+            setToken(null);
+            setResult(null);
+            void startUpload(file);
+            return;
+          }
           throw new Error(detail);
         }
         const blob = await response.blob();
         setProgress(100);
+        const edited = Object.keys(rotations).length > 0 ? ' · rotated pages as pictures' : '';
         setResult({
           blob,
           name: `${baseName(file.name)}.docx`,
-          detail: `${chosen.length} page${chosen.length === 1 ? '' : 's'} · editable DOCX`,
+          detail: `${chosen.length} page${chosen.length === 1 ? '' : 's'}${edited} · editable DOCX`,
         });
         return;
       }
@@ -213,28 +375,14 @@ export default function PdfToWord() {
         detail: `${picked.length} page${picked.length === 1 ? '' : 's'} · editable DOC`,
       });
     } catch (thrown) {
-      setError(thrown instanceof Error ? thrown.message : 'The PDF could not be converted.');
+      if (thrown instanceof MaintenanceError) setError(MAINTENANCE_MESSAGE);
+      else setError(thrown instanceof Error ? thrown.message : 'The PDF could not be converted.');
     } finally {
       setBusy(false);
     }
   }
 
-  function reset() {
-    setFile(null);
-    setMeta(null);
-    setExcluded(new Set());
-    setReverse(false);
-    setResult(null);
-    setError('');
-    setProgress(0);
-  }
-
-  const summary =
-    total === 0
-      ? 'Pick the pages you want in the Word file.'
-      : `${chosen.length} of ${total} page${total === 1 ? '' : 's'} will become ${
-          API_URL ? 'an editable Word .docx' : 'an editable Word .doc'
-        }.`;
+  const uploading = upload.active;
 
   return (
     <>
@@ -252,78 +400,135 @@ export default function PdfToWord() {
       {!editorOpen && (
         <div className="studio">
           <div className="select-screen">
-            <div
-              className={`select-box${dragging ? ' is-over' : ''}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Choose a PDF file to convert to Word"
-              onClick={() => inputRef.current?.click()}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
+            {uploading && file ? (
+              <div className="pw-upload-card" role="status" aria-live="polite">
+                <span className="pw-upload-label">Uploading your PDF…</span>
+                <div
+                  className="pw-upload-bar"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={upload.percent}
+                  aria-label="PDF upload progress"
+                >
+                  <span className="pw-upload-fill" style={{ width: `${Math.max(4, upload.percent)}%` }} />
+                </div>
+                <span className="pw-upload-meta">
+                  {file.name} · {formatBytes(file.size)} · {upload.percent}%
+                </span>
+                <span className="pw-upload-hint">Please wait. The editor opens as soon as the upload finishes.</span>
+              </div>
+            ) : maint ? (
+              <div className="pw-maint" role="alert">
+                <span className="pw-maint-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 3l9 16H3L12 3z" />
+                    <path d="M12 10v4M12 17.2v.1" />
+                  </svg>
+                </span>
+                <h2>This tool is under maintenance</h2>
+                <p>
+                  The PDF to Word server is down right now, so the file could not be uploaded. Please try
+                  again in a few minutes. No file was converted and nothing was stored.
+                </p>
+                <div className="pw-maint-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => {
+                      if (maint.file) void startUpload(maint.file);
+                    }}
+                  >
+                    Try again
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => {
+                      setMaint(null);
+                      setError('');
+                      inputRef.current?.click();
+                    }}
+                  >
+                    Choose another PDF
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                className={`select-box${dragging ? ' is-over' : ''}`}
+                role="button"
+                tabIndex={0}
+                aria-label="Choose a PDF file to convert to Word"
+                onClick={() => inputRef.current?.click()}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    inputRef.current?.click();
+                  }
+                }}
+                onDragOver={(event) => {
                   event.preventDefault();
-                  inputRef.current?.click();
-                }
-              }}
-              onDragOver={(event) => {
-                event.preventDefault();
-                setDragging(true);
-              }}
-              onDragLeave={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false);
-              }}
-              onDrop={(event) => {
-                event.preventDefault();
-                setDragging(false);
-                if (event.dataTransfer.files?.length) pickFile(Array.from(event.dataTransfer.files));
-              }}
-            >
-              <span className="select-art" aria-hidden="true">
-                <svg width="176" height="128" viewBox="0 0 176 128" fill="none">
-                  <path
-                    d="M52 40c8-22 36-29 56-19"
-                    stroke="#cbd5e1"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeDasharray="5 7"
-                  />
-                  <g transform="rotate(-7 66 74)">
-                    <rect x="34" y="34" width="64" height="82" rx="10" fill="#fff" stroke="#e5e7eb" strokeWidth="1.5" />
-                    <rect x="43" y="43" width="27" height="12" rx="4" fill="#fee2e2" />
-                    <text x="56.5" y="52" textAnchor="middle" fontSize="7" fontWeight="700" fill="#b91c1c">PDF</text>
-                    <rect x="43" y="63" width="46" height="4" rx="2" fill="#e5e7eb" />
-                    <rect x="43" y="72" width="38" height="4" rx="2" fill="#eef0f3" />
-                    <rect x="43" y="81" width="42" height="4" rx="2" fill="#eef0f3" />
-                    <rect x="43" y="95" width="30" height="5" rx="2.5" fill="#eef0f3" />
-                  </g>
-                  <g transform="rotate(6 112 70)">
-                    <rect x="82" y="30" width="64" height="82" rx="10" fill="#fff" stroke="#e5e7eb" strokeWidth="1.5" />
-                    <rect x="91" y="39" width="28" height="13" rx="4" fill="#dbeafe" />
-                    <text x="105" y="48.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#1d4ed8">DOC</text>
-                    <rect x="91" y="62" width="46" height="4" rx="2" fill="#e5e7eb" />
-                    <rect x="91" y="71" width="38" height="4" rx="2" fill="#eef0f3" />
-                    <rect x="91" y="80" width="42" height="4" rx="2" fill="#eef0f3" />
-                    <circle cx="136" cy="102" r="9" fill="#2563eb" />
-                    <path d="M132 102l3 3 5-6" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </g>
-                </svg>
-              </span>
-              <button
-                type="button"
-                className="select-btn"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  inputRef.current?.click();
+                  setDragging(true);
+                }}
+                onDragLeave={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false);
+                }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  setDragging(false);
+                  if (event.dataTransfer.files?.length) pickFile(Array.from(event.dataTransfer.files));
                 }}
               >
-                <Icon name="upload" size={18} />
-                Choose Files
-              </button>
-              <p className="select-drop">Or drag and drop a PDF file here</p>
-            </div>
-            {error && <Notice>{error}</Notice>}
+                <span className="select-art" aria-hidden="true">
+                  <svg width="176" height="128" viewBox="0 0 176 128" fill="none">
+                    <path
+                      d="M52 40c8-22 36-29 56-19"
+                      stroke="#cbd5e1"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeDasharray="5 7"
+                    />
+                    <g transform="rotate(-7 66 74)">
+                      <rect x="34" y="34" width="64" height="82" rx="10" fill="#fff" stroke="#e5e7eb" strokeWidth="1.5" />
+                      <rect x="43" y="43" width="27" height="12" rx="4" fill="#fee2e2" />
+                      <text x="56.5" y="52" textAnchor="middle" fontSize="7" fontWeight="700" fill="#b91c1c">PDF</text>
+                      <rect x="43" y="63" width="46" height="4" rx="2" fill="#e5e7eb" />
+                      <rect x="43" y="72" width="38" height="4" rx="2" fill="#eef0f3" />
+                      <rect x="43" y="81" width="42" height="4" rx="2" fill="#eef0f3" />
+                      <rect x="43" y="95" width="30" height="5" rx="2.5" fill="#eef0f3" />
+                    </g>
+                    <g transform="rotate(6 112 70)">
+                      <rect x="82" y="30" width="64" height="82" rx="10" fill="#fff" stroke="#e5e7eb" strokeWidth="1.5" />
+                      <rect x="91" y="39" width="28" height="13" rx="4" fill="#dbeafe" />
+                      <text x="105" y="48.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#1d4ed8">DOC</text>
+                      <rect x="91" y="62" width="46" height="4" rx="2" fill="#e5e7eb" />
+                      <rect x="91" y="71" width="38" height="4" rx="2" fill="#eef0f3" />
+                      <rect x="91" y="80" width="42" height="4" rx="2" fill="#eef0f3" />
+                      <circle cx="136" cy="102" r="9" fill="#2563eb" />
+                      <path d="M132 102l3 3 5-6" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </g>
+                  </svg>
+                </span>
+                <button
+                  type="button"
+                  className="select-btn"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    inputRef.current?.click();
+                  }}
+                >
+                  <Icon name="upload" size={18} />
+                  Choose Files
+                </button>
+                <p className="select-drop">Or drag and drop a PDF file here</p>
+              </div>
+            )}
+            {!uploading && !maint && error && <Notice>{error}</Notice>}
             <div className="studio-tips">
               <span>PDF files</span>
-              <span>Pick any pages</span>
+              <span>Pick pages</span>
+              <span>Rotate page images</span>
               <span>Editable Word</span>
             </div>
           </div>
@@ -444,13 +649,18 @@ export default function PdfToWord() {
                         </svg>
                         <span>Clear selection</span>
                       </button>
-                      <p className="studio-summary">Tap a page to include or skip it.</p>
+                      <p className="studio-summary">
+                        {API_URL
+                          ? 'Tap a page to include or skip it. Use the arrows to rotate a page image.'
+                          : 'Tap a page to include or skip it.'}
+                      </p>
                     </div>
 
                     <ul className={`imgpdf-grid${view === 'list' ? ' is-list' : ''}`}>
                       {pageNumbers.map((page) => {
                         const src = meta?.previews[page - 1];
                         const isSelected = !excluded.has(page);
+                        const deg = rotations[page] || 0;
                         return (
                           <li
                             key={page}
@@ -469,14 +679,56 @@ export default function PdfToWord() {
                                 <>
                                   {/* eslint-disable-next-line @next/next/no-img-element */}
                                   <img
-                                    className="imgpdf-thumb"
+                                    className="imgpdf-thumb pw-rot"
                                     src={src}
                                     alt={`Page ${page}`}
                                     draggable={false}
+                                    style={
+                                      deg
+                                        ? {
+                                            transform: `rotate(${deg}deg) scale(${deg % 180 ? 0.72 : 1})`,
+                                          }
+                                        : undefined
+                                    }
                                   />
                                   <span className="merge-zoom pw-zoom">
                                     {isSelected ? 'Included' : 'Skipped'}
                                   </span>
+                                  {API_URL && (
+                                    <span className="pw-edit-btns">
+                                      <button
+                                        type="button"
+                                        className="pw-edit-btn"
+                                        aria-label={`Rotate page ${page} left`}
+                                        title="Rotate left"
+                                        disabled={busy}
+                                        onClick={(event) => {
+                                          event.stopPropagation();
+                                          rotatePage(page, -90);
+                                        }}
+                                      >
+                                        {ROTATE_LEFT}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="pw-edit-btn"
+                                        aria-label={`Rotate page ${page} right`}
+                                        title="Rotate right"
+                                        disabled={busy}
+                                        onClick={(event) => {
+                                          event.stopPropagation();
+                                          rotatePage(page, 90);
+                                        }}
+                                      >
+                                        {ROTATE_RIGHT}
+                                      </button>
+                                    </span>
+                                  )}
+                                  {deg > 0 && (
+                                    <span className="pw-rot-badge" aria-label={`Rotated ${deg} degrees`}>
+                                      {deg}°
+                                    </span>
+                                  )}
                                 </>
                               ) : (
                                 <span className="merge-thumb-fallback">
@@ -486,7 +738,13 @@ export default function PdfToWord() {
                               )}
                             </div>
                             <div className="imgpdf-card-name">Page {page}</div>
-                            <div className="merge-card-meta">{isSelected ? 'Included in Word' : 'Not included'}</div>
+                            <div className="merge-card-meta">
+                              {isSelected
+                                ? deg
+                                  ? `Included · rotated ${deg}°`
+                                  : 'Included in Word'
+                                : 'Not included'}
+                            </div>
                           </li>
                         );
                       })}
@@ -502,7 +760,7 @@ export default function PdfToWord() {
                   <aside className="studio-panel" aria-label="PDF to Word settings">
                     <div className="studio-panel-head">
                       <h2>PDF to Word</h2>
-                      <p>Pick the pages, then convert to an editable file.</p>
+                      <p>Pick the pages, rotate or skip page images, then convert.</p>
                     </div>
 
                     <div className="merge-stats">
@@ -515,6 +773,13 @@ export default function PdfToWord() {
                         <span>Pages in PDF</span>
                       </div>
                     </div>
+
+                    {API_URL && chosen.some((page) => (rotations[page] || 0) % 360 !== 0) && (
+                      <p className="pw-rotate-note">
+                        Rotated pages go into Word as a picture of the page. Other pages keep
+                        editable text.
+                      </p>
+                    )}
 
                     <label className="studio-merge">
                       <input
@@ -535,7 +800,7 @@ export default function PdfToWord() {
                       <strong>{API_URL ? 'High fidelity · .docx' : 'Fast · editable .doc'}</strong>
                       <span>
                         {API_URL
-                          ? 'Selected pages go to the conversion server only when you click Convert.'
+                          ? 'The PDF is already uploaded. Convert builds the Word file from the stored copy, then deletes it.'
                           : 'Text is read and the Word file is built in this browser. Nothing is uploaded.'}
                       </span>
                     </div>
@@ -562,7 +827,7 @@ export default function PdfToWord() {
                     </button>
                     <p className="studio-safe">
                       <Icon name="lock" size={13} />
-                      {API_URL ? 'Server files are deleted right after conversion.' : 'Files stay on this device.'}
+                      {API_URL ? 'Uploads are deleted right after conversion.' : 'Files stay on this device.'}
                     </p>
                   </aside>
                 </div>
@@ -580,7 +845,7 @@ export default function PdfToWord() {
         steps={API_URL ? STEPS_SERVER : STEPS_LOCAL}
         note={
           API_URL
-            ? 'Selected pages are sent to the conversion server for this job only.'
+            ? 'The uploaded copy is used for this job only and is deleted right after.'
             : 'Files are processed on this device. Nothing is uploaded or stored.'
         }
       />
