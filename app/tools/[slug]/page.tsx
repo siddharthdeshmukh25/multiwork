@@ -23,6 +23,7 @@ import PdfToWord from '@/components/tools/PdfToWord';
 import ExcelToPdf from '@/components/tools/ExcelToPdf';
 import PdfToExcel from '@/components/tools/PdfToExcel';
 import ImagesToPdfGuide from '@/components/tools/ImagesToPdfGuide';
+import MergePdfArticle from '@/components/tools/MergePdfArticle';
 import ToolShowcase from '@/components/ToolShowcase';
 
 const components: Record<string, ComponentType> = {
@@ -184,6 +185,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             <ImagesToPdfGuide slug={slug} />
           ) : (
             <>
+              {slug === 'merge-pdf' && <MergePdfArticle />}
+
               <ToolShowcase tool={tool} />
 
               <section style={{ marginTop: 44, maxWidth: 760 }}>

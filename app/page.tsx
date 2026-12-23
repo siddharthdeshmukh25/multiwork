@@ -20,7 +20,7 @@ const faqs = [
   },
   {
     q: 'Is MultiWork really free?',
-    a: 'Yes. There is no account, no trial and no watermark. The site is supported by display advertising, which is why you will see a banner on some pages.',
+    a: 'Yes. There is no account, no trial and no watermark. Every tool runs in your browser and stays free to use.',
   },
   {
     q: 'Does it work on a phone?',

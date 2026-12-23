@@ -220,3 +220,28 @@ export type PageSizeKey = keyof typeof PAGE_SIZES;
 export function nextFrame(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => resolve()));
 }
+
+// pdf.js pauses page rendering that uses requestAnimationFrame while a tab is
+// in the background. Swap in a timer-based frame during a render so previews
+// finish even if the visitor switches tabs.
+let framePatchDepth = 0;
+let originalRaf: typeof window.requestAnimationFrame | null = null;
+
+export async function withInstantFrames<T>(task: () => Promise<T>): Promise<T> {
+  if (typeof window === 'undefined') return task();
+  if (framePatchDepth === 0) {
+    originalRaf = window.requestAnimationFrame;
+    window.requestAnimationFrame = ((callback: FrameRequestCallback) =>
+      window.setTimeout(() => callback(performance.now()), 0)) as typeof window.requestAnimationFrame;
+  }
+  framePatchDepth += 1;
+  try {
+    return await task();
+  } finally {
+    framePatchDepth -= 1;
+    if (framePatchDepth === 0 && originalRaf) {
+      window.requestAnimationFrame = originalRaf;
+      originalRaf = null;
+    }
+  }
+}

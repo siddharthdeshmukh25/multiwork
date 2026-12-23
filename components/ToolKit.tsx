@@ -2,9 +2,20 @@
 
 import { useEffect, useId, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import Link from 'next/link';
-import Icon from './Icon';
-import { download, formatBytes } from '@/lib/pdf';
+import Icon, { type IconName } from './Icon';
+import { download, formatBytes, withInstantFrames } from '@/lib/pdf';
 import { toolLinks } from '@/lib/toolLinks';
+
+const suggestIcons: Record<string, IconName> = {
+  'images-to-pdf': 'image',
+  'jpg-to-pdf': 'jpg',
+  'merge-pdf': 'merge',
+  'split-pdf': 'split',
+  'pdf-to-images': 'pdf-images',
+  'meesho-label-pdf': 'meesho',
+  'amazon-label-pdf': 'amazon',
+  'flipkart-label-pdf': 'flipkart',
+};
 
 export function Dropzone({
   accept,
@@ -204,26 +215,29 @@ export function ResultPanel({
         const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
         pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
         const data = new Uint8Array(await blob.arrayBuffer());
-        const pdf = await pdfjs.getDocument({ data }).promise;
-        const total = Math.min(pdf.numPages, 4);
-        const images: string[] = [];
-        for (let pageNumber = 1; pageNumber <= total; pageNumber += 1) {
-          const page = await pdf.getPage(pageNumber);
-          const base = page.getViewport({ scale: 1 });
-          const scale = Math.max(0.6, Math.min(2, 560 / base.width));
-          const viewport = page.getViewport({ scale });
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, Math.floor(viewport.width));
-          canvas.height = Math.max(1, Math.floor(viewport.height));
-          const context = canvas.getContext('2d');
-          if (!context) continue;
-          context.fillStyle = '#ffffff';
-          context.fillRect(0, 0, canvas.width, canvas.height);
-          await page.render({ canvasContext: context, viewport }).promise;
-          if (cancelled) return;
-          images.push(canvas.toDataURL('image/jpeg', 0.82));
-        }
-        await pdf.destroy();
+        const images = await withInstantFrames(async () => {
+          const pdf = await pdfjs.getDocument({ data }).promise;
+          const total = Math.min(pdf.numPages, 4);
+          const rendered: string[] = [];
+          for (let pageNumber = 1; pageNumber <= total; pageNumber += 1) {
+            const page = await pdf.getPage(pageNumber);
+            const base = page.getViewport({ scale: 1 });
+            const scale = Math.max(0.6, Math.min(2, 560 / base.width));
+            const viewport = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.floor(viewport.width));
+            canvas.height = Math.max(1, Math.floor(viewport.height));
+            const context = canvas.getContext('2d');
+            if (!context) continue;
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            await page.render({ canvasContext: context, viewport }).promise;
+            if (cancelled) break;
+            rendered.push(canvas.toDataURL('image/jpeg', 0.82));
+          }
+          await pdf.destroy();
+          return rendered;
+        });
         if (!cancelled) setPdfPages(images);
       } catch {
         if (!cancelled) {
@@ -318,13 +332,25 @@ export function ResultPanel({
       </div>
 
       <div className="result-suggest">
-        <h3>More free tools</h3>
+        <h3>
+          <span className="rs-title">More free tools</span>
+          <span className="rs-sub">One tap, no upload, no sign-up</span>
+        </h3>
         <ul>
-          {toolLinks.map((tool) => (
-            <li key={tool.slug}>
+          {toolLinks.map((tool, index) => (
+            <li key={tool.slug} style={{ animationDelay: `${index * 80}ms` }}>
               <Link href={`/tools/${tool.slug}`}>
-                <strong>{tool.name}</strong>
-                <span>{tool.short}</span>
+                <span className="rs-icon" aria-hidden="true">
+                  <Icon name={suggestIcons[tool.slug] ?? 'arrow'} size={16} />
+                </span>
+                <span className="rs-text">
+                  <strong>{tool.name}</strong>
+                  <span>{tool.short}</span>
+                </span>
+                <span className="rs-try">
+                  Try it
+                  <Icon name="arrow" size={13} />
+                </span>
               </Link>
             </li>
           ))}

@@ -3,13 +3,22 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import Icon from '@/components/Icon';
 import { Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
-import { baseName, formatBytes, loadPdf } from '@/lib/pdf';
+import { baseName, formatBytes, loadPdf, withInstantFrames } from '@/lib/pdf';
 
 type PdfItem = { id: string; file: File };
 type PreviewMeta = { pages: number; previews: string[]; error?: boolean };
 type SortKey = 'manual' | 'name-asc' | 'name-desc';
 type LayoutKey = 'grid' | 'list';
 type ModeKey = 'files' | 'pages';
+type PageCard = {
+  key: string;
+  file: File;
+  page: number;
+  src?: string;
+  loading: boolean;
+  error: boolean;
+  extra?: number;
+};
 
 const STEPS = ['Opening the PDFs', 'Copying pages', 'Joining the documents', 'Saving the file'];
 const MAX_PREVIEWS = 12;
@@ -23,27 +32,29 @@ async function renderPdfPages(file: File, limit: number): Promise<PreviewMeta> {
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
     pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
     const data = new Uint8Array(await file.arrayBuffer());
-    const doc = await pdfjs.getDocument({ data }).promise;
-    const total = doc.numPages;
-    const count = Math.min(total, limit);
-    const previews: string[] = [];
-    for (let pageNumber = 1; pageNumber <= count; pageNumber += 1) {
-      const page = await doc.getPage(pageNumber);
-      const base = page.getViewport({ scale: 1 });
-      const scale = Math.max(0.3, Math.min(1.4, 340 / base.width));
-      const viewport = page.getViewport({ scale });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.floor(viewport.width));
-      canvas.height = Math.max(1, Math.floor(viewport.height));
-      const context = canvas.getContext('2d');
-      if (!context) continue;
-      context.fillStyle = '#ffffff';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: context, viewport }).promise;
-      previews.push(canvas.toDataURL('image/jpeg', 0.78));
-    }
-    await doc.destroy();
-    return { pages: total, previews };
+    return await withInstantFrames(async () => {
+      const doc = await pdfjs.getDocument({ data }).promise;
+      const total = doc.numPages;
+      const count = Math.min(total, limit);
+      const previews: string[] = [];
+      for (let pageNumber = 1; pageNumber <= count; pageNumber += 1) {
+        const page = await doc.getPage(pageNumber);
+        const base = page.getViewport({ scale: 1 });
+        const scale = Math.max(0.3, Math.min(1.4, 340 / base.width));
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.floor(viewport.width));
+        canvas.height = Math.max(1, Math.floor(viewport.height));
+        const context = canvas.getContext('2d');
+        if (!context) continue;
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: context, viewport }).promise;
+        previews.push(canvas.toDataURL('image/jpeg', 0.78));
+      }
+      await doc.destroy();
+      return { pages: total, previews };
+    });
   } catch {
     return { pages: 0, previews: [], error: true };
   }
@@ -56,6 +67,7 @@ export default function MergePdf() {
   const [layout, setLayout] = useState<LayoutKey>('grid');
   const [mode, setMode] = useState<ModeKey>('files');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -112,16 +124,8 @@ export default function MergePdf() {
   const selectedIndex = selected ? ordered.findIndex((item) => item.id === selected.id) : -1;
   const totalPages = ordered.reduce((sum, item) => sum + (meta[item.id]?.pages ?? 0), 0);
 
-  const pageCards = useMemo(() => {
-    const cards: {
-      key: string;
-      file: File;
-      page: number;
-      src?: string;
-      loading: boolean;
-      error: boolean;
-      extra?: number;
-    }[] = [];
+  const pageCards = useMemo<PageCard[]>(() => {
+    const cards: PageCard[] = [];
     ordered.forEach((item) => {
       const info = meta[item.id];
       if (!info) {
@@ -155,6 +159,31 @@ export default function MergePdf() {
     });
     return cards;
   }, [ordered, meta]);
+
+  const previewPages = useMemo(() => pageCards.filter((card) => card.src), [pageCards]);
+  const preparing = files.some((item) => !meta[item.id]);
+
+  useEffect(() => {
+    if (previewIndex === null) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPreviewIndex(null);
+      if (event.key === 'ArrowLeft') {
+        setPreviewIndex((prev) => (prev === null ? prev : Math.max(0, prev - 1)));
+      }
+      if (event.key === 'ArrowRight') {
+        setPreviewIndex((prev) =>
+          prev === null ? prev : Math.min(previewPages.length - 1, prev + 1),
+        );
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [previewIndex, previewPages.length]);
+
+  function openPreview(key: string) {
+    const index = previewPages.findIndex((card) => card.key === key);
+    if (index >= 0) setPreviewIndex(index);
+  }
 
   function addFiles(incoming: File[]) {
     const pdfs = incoming.filter(
@@ -285,6 +314,7 @@ export default function MergePdf() {
     setFiles([]);
     setMeta({});
     setSelectedId(null);
+    setPreviewIndex(null);
     setResult(null);
     setError('');
     setProgress(0);
@@ -397,7 +427,7 @@ export default function MergePdf() {
             <span className="editor-count">
               {result
                 ? result.detail
-                : `${ordered.length} file${ordered.length === 1 ? '' : 's'}${totalPages > 0 ? ` · ${totalPages} pages` : ''}`}
+                : `${ordered.length} file${ordered.length === 1 ? '' : 's'}${totalPages > 0 ? ` · ${totalPages} pages` : ''}${preparing ? ' · preparing preview…' : ''}`}
             </span>
           </div>
           <div className="editor-scroll">
@@ -580,15 +610,36 @@ export default function MergePdf() {
                               <span className="imgpdf-index" aria-hidden="true">
                                 {index + 1}
                               </span>
-                              <div className="imgpdf-thumb-wrap">
+                              <div
+                                className={`imgpdf-thumb-wrap${preview ? ' merge-thumb-btn' : ''}`}
+                                role={preview ? 'button' : undefined}
+                                tabIndex={preview ? 0 : undefined}
+                                title={preview ? 'Open page preview' : undefined}
+                                onClick={(event) => {
+                                  if (!preview) return;
+                                  event.stopPropagation();
+                                  openPreview(`${item.id}-p1`);
+                                }}
+                                onKeyDown={(event) => {
+                                  if (!preview) return;
+                                  if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault();
+                                    event.stopPropagation();
+                                    openPreview(`${item.id}-p1`);
+                                  }
+                                }}
+                              >
                                 {preview ? (
-                                  // eslint-disable-next-line @next/next/no-img-element
-                                  <img
-                                    className="imgpdf-thumb"
-                                    src={preview}
-                                    alt={`${item.file.name} first page`}
-                                    draggable={false}
-                                  />
+                                  <>
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                      className="imgpdf-thumb"
+                                      src={preview}
+                                      alt={`${item.file.name} first page`}
+                                      draggable={false}
+                                    />
+                                    <span className="merge-zoom">Preview</span>
+                                  </>
                                 ) : (
                                   <span className="merge-thumb-fallback">
                                     <Icon name="pdf" size={28} />
@@ -670,19 +721,29 @@ export default function MergePdf() {
                     ) : (
                       <ul className={`imgpdf-grid merge-pages${layout === 'list' ? ' is-list' : ''}`}>
                         {pageCards.map((card, index) => (
-                          <li key={card.key} className="imgpdf-card merge-page-card">
+                          <li
+                            key={card.key}
+                            className={`imgpdf-card merge-page-card${card.src ? ' is-clickable' : ''}`}
+                            title={card.src ? 'Open page preview' : undefined}
+                            onClick={() => {
+                              if (card.src) openPreview(card.key);
+                            }}
+                          >
                             <span className="imgpdf-index" aria-hidden="true">
                               {card.extra ? '…' : index + 1}
                             </span>
                             <div className="imgpdf-thumb-wrap">
                               {card.src ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  className="imgpdf-thumb"
-                                  src={card.src}
-                                  alt={`${card.file.name} page ${card.page}`}
-                                  draggable={false}
-                                />
+                                <>
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    className="imgpdf-thumb"
+                                    src={card.src}
+                                    alt={`${card.file.name} page ${card.page}`}
+                                    draggable={false}
+                                  />
+                                  <span className="merge-zoom">Preview</span>
+                                </>
                               ) : card.extra ? (
                                 <span className="merge-thumb-fallback">
                                   <strong>+{card.extra}</strong>
@@ -779,6 +840,63 @@ export default function MergePdf() {
                   </aside>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {previewIndex !== null && previewPages[previewIndex] && (
+        <div
+          className="merge-preview"
+          role="dialog"
+          aria-modal="true"
+          aria-label="PDF page preview"
+          onClick={() => setPreviewIndex(null)}
+        >
+          <div className="merge-preview-card" onClick={(event) => event.stopPropagation()}>
+            <div className="merge-preview-bar">
+              <span className="merge-preview-name">
+                {previewPages[previewIndex].file.name} · Page {previewPages[previewIndex].page}
+              </span>
+              <span className="merge-preview-count">
+                {previewIndex + 1} / {previewPages.length}
+              </span>
+              <button
+                type="button"
+                className="merge-preview-close"
+                aria-label="Close preview"
+                onClick={() => setPreviewIndex(null)}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </div>
+            <div className="merge-preview-stage">
+              <button
+                type="button"
+                className="merge-preview-nav prev"
+                aria-label="Previous page"
+                disabled={previewIndex === 0}
+                onClick={() => setPreviewIndex(Math.max(0, previewIndex - 1))}
+              >
+                <Icon name="chevron" size={18} className="flip-x" />
+              </button>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="merge-preview-img"
+                src={previewPages[previewIndex].src}
+                alt={`${previewPages[previewIndex].file.name} page ${previewPages[previewIndex].page}`}
+              />
+              <button
+                type="button"
+                className="merge-preview-nav next"
+                aria-label="Next page"
+                disabled={previewIndex >= previewPages.length - 1}
+                onClick={() => setPreviewIndex(Math.min(previewPages.length - 1, previewIndex + 1))}
+              >
+                <Icon name="chevron" size={18} />
+              </button>
             </div>
           </div>
         </div>
