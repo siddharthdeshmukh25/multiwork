@@ -215,14 +215,14 @@ export function ResultPanel({
         const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
         pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
         const data = new Uint8Array(await blob.arrayBuffer());
-        const images = await withInstantFrames(async () => {
+        await withInstantFrames(async () => {
           const pdf = await pdfjs.getDocument({ data }).promise;
-          const total = Math.min(pdf.numPages, 4);
+          const total = Math.min(pdf.numPages, 300);
           const rendered: string[] = [];
           for (let pageNumber = 1; pageNumber <= total; pageNumber += 1) {
             const page = await pdf.getPage(pageNumber);
             const base = page.getViewport({ scale: 1 });
-            const scale = Math.max(0.6, Math.min(2, 560 / base.width));
+            const scale = Math.max(0.5, Math.min(1.8, 460 / base.width));
             const viewport = page.getViewport({ scale });
             const canvas = document.createElement('canvas');
             canvas.width = Math.max(1, Math.floor(viewport.width));
@@ -233,12 +233,14 @@ export function ResultPanel({
             context.fillRect(0, 0, canvas.width, canvas.height);
             await page.render({ canvasContext: context, viewport }).promise;
             if (cancelled) break;
-            rendered.push(canvas.toDataURL('image/jpeg', 0.82));
+            rendered.push(canvas.toDataURL('image/jpeg', 0.8));
+            // Show pages as they finish so long documents preview early.
+            if (rendered.length <= 6 || rendered.length % 4 === 0 || rendered.length === total) {
+              setPdfPages([...rendered]);
+            }
           }
           await pdf.destroy();
-          return rendered;
         });
-        if (!cancelled) setPdfPages(images);
       } catch {
         if (!cancelled) {
           setPdfPages([]);
@@ -256,15 +258,17 @@ export function ResultPanel({
       <div className="result-preview" aria-hidden={!url}>
         {url && isPdf ? (
           pdfPages.length > 0 ? (
-            <div className="result-pages">
+            <div className={`result-pages${pdfPages.length > 4 ? ' is-grid' : ''}`}>
               {pdfPages.map((src, index) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={index}
-                  className="result-page-img"
-                  src={src}
-                  alt={`${filename} page ${index + 1}`}
-                />
+                <figure key={index} className="result-page">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="result-page-img"
+                    src={src}
+                    alt={`${filename} page ${index + 1}`}
+                  />
+                  <figcaption className="result-page-num">Page {index + 1}</figcaption>
+                </figure>
               ))}
             </div>
           ) : previewError ? (

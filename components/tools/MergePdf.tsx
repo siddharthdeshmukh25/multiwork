@@ -6,7 +6,7 @@ import { Notice, ProcessingModal, ResultPanel } from '@/components/ToolKit';
 import { baseName, formatBytes, loadPdf, withInstantFrames } from '@/lib/pdf';
 
 type PdfItem = { id: string; file: File };
-type PreviewMeta = { pages: number; previews: string[]; error?: boolean };
+type PreviewMeta = { pages: number; previews: string[]; error?: boolean; loading?: boolean };
 type SortKey = 'manual' | 'name-asc' | 'name-desc';
 type LayoutKey = 'grid' | 'list';
 type ModeKey = 'files' | 'pages';
@@ -21,13 +21,15 @@ type PageCard = {
 };
 
 const STEPS = ['Opening the PDFs', 'Copying pages', 'Joining the documents', 'Saving the file'];
-const MAX_PREVIEWS = 12;
 
 function pause(ms = 20) {
   return new Promise<void>((resolve) => setTimeout(resolve, ms));
 }
 
-async function renderPdfPages(file: File, limit: number): Promise<PreviewMeta> {
+async function renderPdfPages(
+  file: File,
+  onProgress: (update: { pages: number; previews: string[] }) => void,
+): Promise<PreviewMeta> {
   try {
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
     pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
@@ -35,9 +37,10 @@ async function renderPdfPages(file: File, limit: number): Promise<PreviewMeta> {
     return await withInstantFrames(async () => {
       const doc = await pdfjs.getDocument({ data }).promise;
       const total = doc.numPages;
-      const count = Math.min(total, limit);
       const previews: string[] = [];
-      for (let pageNumber = 1; pageNumber <= count; pageNumber += 1) {
+      onProgress({ pages: total, previews: [] });
+      // Render every page so the preview shows the full merged document.
+      for (let pageNumber = 1; pageNumber <= total; pageNumber += 1) {
         const page = await doc.getPage(pageNumber);
         const base = page.getViewport({ scale: 1 });
         const scale = Math.max(0.3, Math.min(1.4, 340 / base.width));
@@ -51,6 +54,9 @@ async function renderPdfPages(file: File, limit: number): Promise<PreviewMeta> {
         context.fillRect(0, 0, canvas.width, canvas.height);
         await page.render({ canvasContext: context, viewport }).promise;
         previews.push(canvas.toDataURL('image/jpeg', 0.78));
+        if (pageNumber === 1 || pageNumber % 2 === 0 || pageNumber === total) {
+          onProgress({ pages: total, previews: previews.slice() });
+        }
       }
       await doc.destroy();
       return { pages: total, previews };
@@ -100,10 +106,18 @@ export default function MergePdf() {
     pending.forEach((item) => inFlight.current.add(item.id));
     (async () => {
       for (const item of pending) {
-        const info = await renderPdfPages(item.file, MAX_PREVIEWS);
+        const stillThere = () => filesRef.current.some((entry) => entry.id === item.id);
+        const info = await renderPdfPages(item.file, (update) => {
+          if (!stillThere()) return;
+          setMeta((previous) => {
+            const existing = previous[item.id];
+            if (existing && !existing.loading) return previous;
+            return { ...previous, [item.id]: { ...update, loading: true } };
+          });
+        });
         inFlight.current.delete(item.id);
-        if (filesRef.current.some((entry) => entry.id === item.id)) {
-          setMeta((previous) => (previous[item.id] ? previous : { ...previous, [item.id]: info }));
+        if (stillThere()) {
+          setMeta((previous) => ({ ...previous, [item.id]: info }));
         }
       }
     })();
@@ -128,7 +142,7 @@ export default function MergePdf() {
     const cards: PageCard[] = [];
     ordered.forEach((item) => {
       const info = meta[item.id];
-      if (!info) {
+      if (!info || (info.loading && info.previews.length === 0)) {
         cards.push({ key: `${item.id}-loading`, file: item.file, page: 0, loading: true, error: false });
         return;
       }
@@ -146,7 +160,7 @@ export default function MergePdf() {
           error: false,
         });
       });
-      if (info.pages > info.previews.length) {
+      if (!info.loading && info.pages > info.previews.length) {
         cards.push({
           key: `${item.id}-more`,
           file: item.file,
@@ -161,7 +175,7 @@ export default function MergePdf() {
   }, [ordered, meta]);
 
   const previewPages = useMemo(() => pageCards.filter((card) => card.src), [pageCards]);
-  const preparing = files.some((item) => !meta[item.id]);
+  const preparing = files.some((item) => !meta[item.id] || meta[item.id].loading);
 
   useEffect(() => {
     if (previewIndex === null) return;
