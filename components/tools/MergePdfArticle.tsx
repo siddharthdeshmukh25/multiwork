@@ -1,3 +1,5 @@
+import MergePdfDemo from './MergePdfDemo';
+
 /**
  * Long-form SEO article for the Merge PDF tool page.
  * Written in plain English and kept in server HTML for search engines.
@@ -42,7 +44,44 @@ const reasons = [
 
 export default function MergePdfArticle() {
   return (
-    <div className="merge-article guide-sections">
+    <div className="merge-article">
+      <section className="guide-demo" aria-labelledby="merge-demo-title">
+        <div className="guide-demo-copy">
+          <h2 id="merge-demo-title">See how it works</h2>
+          <p>
+            Three PDFs go in, one file comes out. This is the same flow you get in the editor above.
+          </p>
+          <ol className="demo-steps">
+            <li>
+              <span className="n">1</span>
+              <div>
+                <strong>Add PDFs</strong>
+                <p>Pick two or more PDF files from your phone or computer.</p>
+              </div>
+            </li>
+            <li>
+              <span className="n">2</span>
+              <div>
+                <strong>Set the merge order</strong>
+                <p>Drag cards, or use Move earlier and Move later.</p>
+              </div>
+            </li>
+            <li>
+              <span className="n">3</span>
+              <div>
+                <strong>Click Merge PDF</strong>
+                <p>Check the live page preview, then merge and download.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div className="guide-demo-stage">
+          <MergePdfDemo />
+        </div>
+      </section>
+
+      <div className="guide-sections">
       <article className="guide-block" aria-labelledby="merge-article-title">
         <h2 id="merge-article-title">How to merge PDF files online for free</h2>
         <p className="guide-block-intro">
@@ -150,6 +189,7 @@ export default function MergePdfArticle() {
           bank statements and any other document you would rather keep private.
         </p>
       </article>
+      </div>
     </div>
   );
 }
